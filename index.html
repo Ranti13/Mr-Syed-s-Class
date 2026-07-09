@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mr Syed's Class 🚀</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body {
+    font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",sans-serif;
+    background:linear-gradient(180deg,#1a1a4e 0%,#2d2d7a 40%,#4b3d9e 100%);
+    color:#fff; overflow-x:hidden; min-height:100%;
+  }
+  /* twinkling stars background */
+  .bg-star { position:fixed; color:#fff; opacity:.7; animation:twinkle 2.5s infinite ease-in-out; pointer-events:none; z-index:0; }
+  @keyframes twinkle { 0%,100%{opacity:.2; transform:scale(.8);} 50%{opacity:.9; transform:scale(1.1);} }
+
+  .screen { display:none; position:relative; z-index:1; max-width:640px; margin:0 auto; padding:16px; min-height:100vh; }
+  .screen.active { display:flex; flex-direction:column; }
+
+  /* ---------- HOME ---------- */
+  .topbar { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .pill {
+    background:rgba(255,255,255,.15); border:2px solid rgba(255,255,255,.35);
+    border-radius:999px; padding:6px 14px; font-size:18px; font-weight:bold;
+  }
+  .iconbtn {
+    background:rgba(255,255,255,.15); border:2px solid rgba(255,255,255,.35);
+    border-radius:999px; width:46px; height:46px; font-size:22px; cursor:pointer; color:#fff;
+    transition:transform .15s;
+  }
+  .iconbtn:active { transform:scale(.9); }
+  h1 { text-align:center; font-size:34px; margin:18px 0 4px; text-shadow:0 3px 0 rgba(0,0,0,.3); }
+  .greet { text-align:center; font-size:19px; color:#ffe58a; margin-bottom:14px; }
+  .yearpick { display:flex; gap:10px; justify-content:center; margin-bottom:18px; }
+  .yearbtn {
+    font-family:inherit; font-size:17px; font-weight:bold; color:#fff; cursor:pointer;
+    background:rgba(255,255,255,.15); border:2px solid rgba(255,255,255,.35);
+    border-radius:999px; padding:8px 18px; transition:transform .12s;
+  }
+  .yearbtn:active { transform:scale(.94); }
+  .yearbtn.sel { background:linear-gradient(135deg,#f9ca24,#f0932b); color:#5a3a00; border-color:#f9ca24; }
+  .subjects { display:flex; flex-direction:column; gap:16px; }
+  .subject-card {
+    display:flex; align-items:center; gap:16px; padding:18px 20px; border:none; cursor:pointer;
+    border-radius:22px; font-family:inherit; color:#fff; text-align:left;
+    box-shadow:0 6px 0 rgba(0,0,0,.25); transition:transform .12s;
+  }
+  .subject-card:active { transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.25); }
+  .subject-card .big { font-size:44px; }
+  .subject-card .name { font-size:26px; font-weight:bold; }
+  .subject-card .sub { font-size:14px; opacity:.9; }
+  .subject-card .lvl { margin-left:auto; font-size:14px; background:rgba(0,0,0,.25); padding:6px 10px; border-radius:12px; }
+  .c-maths   { background:linear-gradient(135deg,#ff6b6b,#ee5a24); }
+  .c-english { background:linear-gradient(135deg,#20bf6b,#0b8457); }
+  .c-science { background:linear-gradient(135deg,#4b7bec,#3867d6); }
+  .c-hsie    { background:linear-gradient(135deg,#2bcbba,#0a8f83); }
+  .c-writing { background:linear-gradient(135deg,#f78fb3,#c44569); }
+  .c-finance { background:linear-gradient(135deg,#f7b731,#c98b0a); }
+  .c-world   { background:linear-gradient(135deg,#45aaf2,#227093); }
+
+  /* ---------- WORLD MAP GAME ---------- */
+  .mapwrap { background:linear-gradient(180deg,#2a63c4,#1e4fa3); border-radius:18px; padding:6px; margin-bottom:12px; }
+  #wmap { width:100%; display:block; }
+  .land { fill:#7ecb63; stroke:#5aa84a; stroke-width:.8; }
+  .dot { fill:#f9ca24; stroke:#fff; stroke-width:1.4; cursor:pointer; }
+  .dot:hover { fill:#ffe27a; }
+  .dot.dotok { fill:#26de81 !important; }
+  .dot.dotbad { fill:#fc5c65 !important; }
+  .maplabel { font-size:9px; fill:#fff; font-weight:bold; paint-order:stroke; stroke:#1e4fa3; stroke-width:2.5px; }
+  .mascots { text-align:center; font-size:34px; margin-top:26px; letter-spacing:10px; }
+  .mascots span { display:inline-block; animation:bob 2.2s infinite ease-in-out; }
+  .mascots span:nth-child(2){ animation-delay:.3s } .mascots span:nth-child(3){ animation-delay:.6s }
+  .mascots span:nth-child(4){ animation-delay:.9s } .mascots span:nth-child(5){ animation-delay:1.2s }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  /* ---------- QUIZ ---------- */
+  .quiz-top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .progress-wrap { position:relative; background:rgba(255,255,255,.15); border-radius:999px; height:26px; margin:16px 0 6px; }
+  .progress-fill { background:linear-gradient(90deg,#f9ca24,#f0932b); height:100%; border-radius:999px; width:0%; transition:width .4s; }
+  .progress-rocket { position:absolute; top:-8px; left:0; font-size:28px; transition:left .4s; transform:translateX(-10px); }
+  .qcount { text-align:center; font-size:14px; opacity:.85; margin-bottom:10px; }
+  .qcard {
+    background:#fff; color:#2d2d5a; border-radius:24px; padding:26px 20px; text-align:center;
+    box-shadow:0 8px 0 rgba(0,0,0,.25); margin-bottom:18px; min-height:130px;
+    display:flex; flex-direction:column; justify-content:center; gap:8px;
+  }
+  .qemoji { font-size:40px; }
+  .qtext { font-size:24px; font-weight:bold; line-height:1.35; }
+  .answers { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .answers.single { grid-template-columns:1fr; }
+  .ans {
+    font-family:inherit; font-size:22px; font-weight:bold; color:#fff; cursor:pointer;
+    background:linear-gradient(135deg,#a55eea,#8854d0); border:none; border-radius:18px;
+    padding:18px 10px; box-shadow:0 5px 0 rgba(0,0,0,.3); transition:transform .12s;
+    min-height:64px; word-break:break-word;
+  }
+  .ans:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.3); }
+  .ans.correct { background:linear-gradient(135deg,#26de81,#20bf6b) !important; animation:pop .4s; }
+  .ans.wrong { background:linear-gradient(135deg,#fc5c65,#eb3b5a) !important; animation:shake .4s; }
+  .ans.dim { opacity:.45; }
+  .ans:disabled { cursor:default; }
+  @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.12)} 100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .feedback { text-align:center; font-size:22px; font-weight:bold; min-height:40px; padding:8px; }
+  .streak-fire { font-size:18px; }
+  .explain-box {
+    display:none; background:#fff8e0; border:3px solid #f9ca24; color:#5a3a00;
+    border-radius:16px; padding:12px 16px; font-size:17px; line-height:1.45;
+    text-align:center; margin-bottom:6px; animation:pop .3s;
+  }
+  #btn-next { display:none; margin-top:6px; }
+
+  /* ---------- WRITING ACTIVITIES ---------- */
+  .build {
+    min-height:58px; background:rgba(255,255,255,.12); border:3px dashed rgba(255,255,255,.45);
+    border-radius:16px; padding:9px; display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;
+    align-items:center;
+  }
+  .tilebox { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:12px; }
+  .tile {
+    font-family:inherit; font-size:19px; font-weight:bold; color:#fff; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#a55eea,#8854d0); border-radius:12px; padding:10px 14px;
+    box-shadow:0 4px 0 rgba(0,0,0,.3); transition:transform .12s, opacity .2s;
+  }
+  .tile:active { transform:translateY(2px); }
+  span.tile { cursor:default; background:linear-gradient(135deg,#f9ca24,#f0932b); color:#5a3a00; }
+  .winput {
+    width:100%; font-family:inherit; font-size:20px; padding:14px; border-radius:14px;
+    border:3px solid #a55eea; margin-bottom:12px; color:#2d2d5a; background:#fff;
+  }
+  .winput:focus { outline:none; border-color:#f9ca24; }
+  textarea.winput { min-height:90px; resize:vertical; }
+  .checklist {
+    list-style:none; background:rgba(255,255,255,.12); border-radius:14px;
+    padding:10px 16px; margin-bottom:12px; font-size:16px;
+  }
+  .checklist li { padding:4px 0; opacity:.7; }
+  .checklist li.ok { opacity:1; color:#7bed9f; font-weight:bold; }
+  .checklist li.ok::after { content:" ✔"; }
+  .wbtnrow { display:flex; gap:10px; }
+  .wbtnrow .bigbtn { margin-top:0; }
+
+  /* ---------- SUMMARY ---------- */
+  .summary-card {
+    background:#fff; color:#2d2d5a; border-radius:26px; padding:30px 22px; text-align:center;
+    box-shadow:0 8px 0 rgba(0,0,0,.25); margin-top:30px;
+  }
+  .summary-card h2 { font-size:30px; margin-bottom:10px; }
+  .summary-stars { font-size:36px; margin:8px 0; }
+  .summary-line { font-size:19px; margin:6px 0; }
+  .bigbtn {
+    font-family:inherit; font-size:22px; font-weight:bold; color:#fff; cursor:pointer;
+    border:none; border-radius:18px; padding:16px 22px; margin-top:16px; width:100%;
+    box-shadow:0 5px 0 rgba(0,0,0,.3); transition:transform .12s;
+  }
+  .bigbtn:active { transform:translateY(3px); }
+  .b-play { background:linear-gradient(135deg,#f9ca24,#f0932b); color:#5a3a00; }
+  .b-home { background:linear-gradient(135deg,#a55eea,#8854d0); }
+
+  /* ---------- BADGES MODAL ---------- */
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:10; align-items:center; justify-content:center; padding:16px; }
+  .modal-bg.open { display:flex; }
+  .modal {
+    background:#fff; color:#2d2d5a; border-radius:26px; padding:24px; max-width:480px; width:100%;
+    max-height:80vh; overflow-y:auto;
+  }
+  .modal h2 { text-align:center; margin-bottom:14px; }
+  .badge-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .badge {
+    border:3px solid #eee; border-radius:16px; padding:12px 8px; text-align:center;
+  }
+  .badge.earned { border-color:#f9ca24; background:#fff8e0; }
+  .badge .be { font-size:34px; filter:grayscale(1); opacity:.4; }
+  .badge.earned .be { filter:none; opacity:1; }
+  .badge .bn { font-weight:bold; font-size:14px; margin-top:4px; }
+  .badge .bd { font-size:12px; opacity:.75; }
+
+  /* ---------- CERTIFICATES ---------- */
+  .certrow {
+    display:flex; align-items:center; gap:10px; border:2px solid #eee;
+    border-radius:14px; padding:10px 12px; margin-bottom:8px; font-size:15px;
+  }
+  .certrow.earned { border-color:#f9ca24; background:#fff8e0; }
+  .certrow .ce { font-size:24px; }
+  .certrow .cn { font-weight:bold; min-width:74px; }
+  .cbar { flex:1; height:12px; background:#eee; border-radius:99px; overflow:hidden; }
+  .cbar > div { height:100%; background:linear-gradient(90deg,#f9ca24,#f0932b); border-radius:99px; }
+  .cmins { font-size:12px; opacity:.75; white-space:nowrap; }
+  .cview {
+    font-family:inherit; font-weight:bold; font-size:14px; cursor:pointer; color:#5a3a00;
+    background:linear-gradient(135deg,#f9ca24,#f0932b); border:none; border-radius:10px; padding:8px 12px;
+  }
+  .certificate {
+    background:#fffdf0; color:#5a3a00; border:6px double #c98b0a; border-radius:12px;
+    padding:26px 18px; text-align:center; font-family:Georgia,"Times New Roman",serif;
+  }
+  .cert-title { font-size:21px; font-weight:bold; color:#b8860b; margin-bottom:10px; }
+  .cert-name { font-size:36px; font-family:"Brush Script MT","Comic Sans MS",cursive; color:#8854d0; margin:8px 0; }
+  .cert-subject { font-size:20px; font-weight:bold; margin:8px 0; }
+  .cert-line { font-size:15px; margin:4px 0; }
+  .cert-date { font-size:13px; margin-top:12px; opacity:.8; }
+  .cert-sign { margin-top:10px; font-style:italic; font-size:16px; }
+  @media print {
+    body * { visibility:hidden; }
+    #modal-cert, #modal-cert * { visibility:visible; }
+    #modal-cert { position:absolute; inset:0; background:#fff; padding:20px; }
+    #modal-cert .modal { box-shadow:none; max-width:100%; }
+    #modal-cert .wbtnrow { display:none; }
+  }
+
+  /* toast + confetti */
+  .toast {
+    position:fixed; top:18px; left:50%; transform:translateX(-50%) translateY(-120px);
+    background:#f9ca24; color:#5a3a00; font-weight:bold; font-size:18px;
+    padding:14px 24px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.4);
+    transition:transform .4s; z-index:20; text-align:center;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  .confetti { position:fixed; font-size:26px; z-index:15; pointer-events:none; animation:fall 1.4s ease-in forwards; }
+  @keyframes fall { 0%{transform:translateY(-20px) rotate(0deg); opacity:1} 100%{transform:translateY(70vh) rotate(360deg); opacity:0} }
+
+  @media (min-width:520px){ .subject-card .name{font-size:28px} }
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="scr-home">
+  <div class="topbar">
+    <div style="display:flex; gap:8px;">
+      <div class="pill">⭐ <span id="total-stars">0</span></div>
+      <div class="pill">⏱️ <span id="total-time">0m</span></div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="iconbtn" id="btn-certs" title="My certificates">📜</button>
+      <button class="iconbtn" id="btn-badges" title="My badges">🏅</button>
+      <button class="iconbtn" id="btn-mute" title="Sound on/off">🔊</button>
+    </div>
+  </div>
+  <h1>🚀 Mr Syed's Class 🐨</h1>
+  <div class="greet" id="greeting">Hi Rayah! Ready to blast off?</div>
+  <div class="yearpick">
+    <button class="yearbtn" data-year="2">Year 2</button>
+    <button class="yearbtn" data-year="3">Year 3</button>
+    <button class="yearbtn" data-year="4">Year 4</button>
+  </div>
+  <div class="subjects">
+    <button class="subject-card c-maths" data-subject="maths">
+      <span class="big">🔢</span>
+      <span><span class="name">Maths</span><br><span class="sub">Numbers, money &amp; shapes</span></span>
+      <span class="lvl" id="lvl-maths">Level 1</span>
+    </button>
+    <button class="subject-card c-english" data-subject="english">
+      <span class="big">📚</span>
+      <span><span class="name">English</span><br><span class="sub">Spelling, words &amp; sentences</span></span>
+      <span class="lvl" id="lvl-english">Level 1</span>
+    </button>
+    <button class="subject-card c-science" data-subject="science">
+      <span class="big">🔬</span>
+      <span><span class="name">Science</span><br><span class="sub">Animals, space &amp; more</span></span>
+      <span class="lvl" id="lvl-science">Level 1</span>
+    </button>
+    <button class="subject-card c-hsie" data-subject="hsie">
+      <span class="big">🗺️</span>
+      <span><span class="name">HSIE</span><br><span class="sub">History, geography &amp; people</span></span>
+      <span class="lvl" id="lvl-hsie">Level 1</span>
+    </button>
+    <button class="subject-card c-writing" data-subject="writing">
+      <span class="big">✍️</span>
+      <span><span class="name">Writing</span><br><span class="sub">Build &amp; write super sentences</span></span>
+      <span class="lvl" id="lvl-writing">Level 1</span>
+    </button>
+    <button class="subject-card c-finance" data-subject="finance">
+      <span class="big">💰</span>
+      <span><span class="name">Finance</span><br><span class="sub">Money, saving &amp; spending</span></span>
+      <span class="lvl" id="lvl-finance">Level 1</span>
+    </button>
+    <button class="subject-card c-world" data-subject="world">
+      <span class="big">🌍</span>
+      <span><span class="name">World</span><br><span class="sub">Maps, flags &amp; countries</span></span>
+      <span class="lvl" id="lvl-world">Level 1</span>
+    </button>
+  </div>
+  <div class="mascots"><span>🐨</span><span>🚀</span><span>🦘</span><span>🪐</span><span>🤖</span></div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="screen" id="scr-quiz">
+  <div class="quiz-top">
+    <button class="iconbtn" id="btn-back" title="Back to home">🏠</button>
+    <div class="pill" id="quiz-subject">Maths</div>
+    <div class="pill">🔥 <span id="streak">0</span></div>
+    <div class="pill">⭐ <span id="round-stars">0</span></div>
+    <div class="pill">⏱️ <span id="session-time">0:00</span></div>
+    <button class="iconbtn" id="btn-mute2" title="Sound on/off">🔊</button>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-fill" id="progress-fill"></div>
+    <div class="progress-rocket" id="progress-rocket">🚀</div>
+  </div>
+  <div class="qcount" id="qcount">Question 1 of 10</div>
+  <div class="qcard">
+    <div class="qemoji" id="qemoji">🚀</div>
+    <div class="qtext" id="qtext">Loading...</div>
+  </div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="explain-box" id="explainbox"></div>
+  <button class="bigbtn b-play" id="btn-next">Next question ▶</button>
+</div>
+
+<!-- SUMMARY SCREEN -->
+<div class="screen" id="scr-summary">
+  <div class="summary-card">
+    <h2 id="sum-title">Great job, Rayah! 🎉</h2>
+    <div class="summary-stars" id="sum-stars">⭐⭐⭐</div>
+    <div class="summary-line" id="sum-score">You got 8 out of 10!</div>
+    <div class="summary-line" id="sum-streak">Best streak: 5 🔥</div>
+    <div class="summary-line" id="sum-msg"></div>
+    <button class="bigbtn b-play" id="btn-again">Play again! 🚀</button>
+    <button class="bigbtn b-home" id="btn-home">Choose a subject 🏠</button>
+  </div>
+</div>
+
+<!-- BADGES MODAL -->
+<div class="modal-bg" id="modal-badges">
+  <div class="modal">
+    <h2>🏅 Rayah's Badges</h2>
+    <div class="badge-grid" id="badge-grid"></div>
+    <button class="bigbtn b-home" id="btn-close-badges">Close</button>
+  </div>
+</div>
+
+<!-- CERTIFICATES MODAL -->
+<div class="modal-bg" id="modal-certs">
+  <div class="modal">
+    <h2>📜 Rayah's Certificates</h2>
+    <div id="cert-list"></div>
+    <button class="bigbtn b-home" id="btn-close-certs">Close</button>
+  </div>
+</div>
+
+<!-- CERTIFICATE VIEW MODAL -->
+<div class="modal-bg" id="modal-cert">
+  <div class="modal">
+    <div class="certificate" id="cert-body"></div>
+    <div class="wbtnrow" style="margin-top:14px;">
+      <button class="bigbtn b-home" id="btn-close-cert">Close</button>
+      <button class="bigbtn b-play" id="btn-print-cert">Print 🖨️</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Rayah's Tutor — Year 2 Australian Curriculum practice game
+   Maths • English • Science | points, streaks, badges
+   ============================================================ */
+
+const $ = id => document.getElementById(id);
+const rand = n => Math.floor(Math.random() * n);
+const pick = arr => arr[rand(arr.length)];
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- persistent state ---------- */
+const SUBJECTS = ["maths", "english", "science", "hsie", "writing", "finance", "world"];
+const freshLevels = () => ({ maths: 1, english: 1, science: 1, hsie: 1, writing: 1, finance: 1, world: 1 });
+const DEFAULT_SAVE = {
+  totalStars: 0, muted: false, year: 2,
+  levels: { 2: freshLevels(), 3: freshLevels(), 4: freshLevels() },
+  correct: { maths: 0, english: 0, science: 0, hsie: 0, writing: 0, finance: 0, world: 0 },
+  time: { maths: 0, english: 0, science: 0, hsie: 0, writing: 0, finance: 0, world: 0 }, // seconds of learning
+  certs: [], certDates: {},
+  played: [], badges: []
+};
+function loadSave() {
+  try {
+    const s = JSON.parse(localStorage.getItem("rayahTutor"));
+    if (s) {
+      const m = Object.assign({}, DEFAULT_SAVE, s);
+      m.correct = Object.assign({}, DEFAULT_SAVE.correct, s.correct);
+      m.time = Object.assign({}, DEFAULT_SAVE.time, s.time);
+      m.certs = s.certs || []; m.certDates = s.certDates || {};
+      if (s.levels && typeof s.levels.maths === "number") {
+        // migrate old flat save: previous progress becomes Year 2 progress
+        m.levels = { 2: Object.assign(freshLevels(), s.levels), 3: freshLevels(), 4: freshLevels() };
+      } else {
+        m.levels = {
+          2: Object.assign(freshLevels(), (s.levels || {})[2]),
+          3: Object.assign(freshLevels(), (s.levels || {})[3]),
+          4: Object.assign(freshLevels(), (s.levels || {})[4])
+        };
+      }
+      if (![2, 3, 4].includes(m.year)) m.year = 2;
+      return m;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+}
+function persist() { try { localStorage.setItem("rayahTutor", JSON.stringify(save)); } catch (e) {} }
+let save = loadSave();
+const getLevel = s => save.levels[save.year][s];
+const setLevel = (s, v) => { save.levels[save.year][s] = v; };
+
+/* round state */
+const ROUND_LEN = 10;
+let game = null; // {subject, qIndex, roundStars, correctCount, streak, bestStreak, consecWrong, consecRight, usedKeys, current, answered}
+
+/* ============================================================
+   QUESTION BANKS & GENERATORS (inserted below)
+   ============================================================ */
+/* ---------- helpers ---------- */
+function numOptions(correct, spread) {
+  // build 4 numeric options including the correct one
+  const opts = new Set([correct]);
+  const deltas = shuffle([1, -1, 2, -2, 3, -3, 10, -10, 5, -5]);
+  for (const d of deltas) {
+    if (opts.size >= 4) break;
+    const v = correct + d * (spread || 1);
+    if (v >= 0 && !opts.has(v)) opts.add(v);
+  }
+  let f = 1;
+  while (opts.size < 4) { if (!opts.has(correct + 3 + f)) opts.add(correct + 3 + f); f++; }
+  return shuffle([...opts]);
+}
+function mcq(text, correct, wrongs, emoji, key) {
+  const uniq = [...new Set(wrongs.map(String))].filter(w => w !== String(correct));
+  const options = shuffle([correct, ...shuffle(uniq).slice(0, 3)]);
+  return { text, options, answer: correct, emoji: emoji || "⭐", key: key || text };
+}
+function numQ(text, correct, emoji, key, spread) {
+  return { text, options: numOptions(correct, spread), answer: correct, emoji: emoji || "🔢", key: key || text };
+}
+
+/* ============================================================
+   MATHS — procedural generators by level (AU Year 2)
+   ============================================================ */
+const SHAPES = [
+  ["triangle", 3, "🔺", 1], ["square", 4, "🟦", 1], ["circle", 0, "🟢", 1],
+  ["rectangle", 4, "▭", 2], ["pentagon", 5, "⬠", 2], ["hexagon", 6, "⬡", 3], ["octagon", 8, "🛑", 3]
+];
+const COINS = [[5, "5c"], [10, "10c"], [20, "20c"], [50, "50c"], [100, "$1"], [200, "$2"]];
+const centsLabel = c => c >= 100 && c % 100 === 0 ? "$" + (c / 100) : (c >= 100 ? "$" + (c / 100).toFixed(2) : c + "c");
+
+const mathsTypes = {
+  1: ["add10", "sub10", "count", "compare", "shape", "add10", "sub10"],
+  2: ["add20", "sub20", "skip", "double", "missing", "money2", "shape", "time"],
+  3: ["add100", "sub100", "groups", "half", "money3", "skipback", "shape", "time3"]
+};
+
+// attach an explanation to a question object
+const withEx = (q, ex) => { q.explain = ex; return q; };
+
+function genMaths(level) {
+  if (save.year === 3) return genMaths3(level);
+  if (save.year === 4) return genMaths4(level);
+  return genMaths2(level);
+}
+
+function genMaths2(level) {
+  const t = pick(mathsTypes[level]);
+  let a, b, c, seq, start, step;
+  switch (t) {
+    case "add10": a = rand(9) + 1; b = rand(10 - a) + 0;
+      return withEx(numQ(`${a} + ${b} = ?`, a + b, "🚀", `a${a}+${b}`),
+        `Start at ${a} and count on ${b} more: you land on ${a + b}!`);
+    case "sub10": a = rand(9) + 2; b = rand(a);
+      return withEx(numQ(`${a} − ${b} = ?`, a - b, "🛸", `s${a}-${b}`),
+        `Start at ${a} and count back ${b}: you land on ${a - b}.`);
+    case "add20": a = rand(15) + 5; b = rand(20 - a) + 1;
+      return withEx(numQ(`${a} + ${b} = ?`, a + b, "🚀", `a${a}+${b}`),
+        `Start at the bigger number, ${Math.max(a, b)}, and count on ${Math.min(a, b)} more to get ${a + b}.`);
+    case "sub20": a = rand(14) + 6; b = rand(a - 1) + 1;
+      return withEx(numQ(`${a} − ${b} = ?`, a - b, "🛸", `s${a}-${b}`),
+        `Take ${b} away from ${a}: count back ${b} to reach ${a - b}.`);
+    case "add100": a = rand(80) + 10; b = rand(99 - a) + 1;
+      return withEx(numQ(`${a} + ${b} = ?`, a + b, "🌟", `a${a}+${b}`, 2),
+        `Add the tens first, then the ones: ${a} + ${b} = ${a + b}.`);
+    case "sub100": a = rand(85) + 15; b = rand(a - 5) + 1;
+      return withEx(numQ(`${a} − ${b} = ?`, a - b, "☄️", `s${a}-${b}`, 2),
+        `Take away the tens first, then the ones: ${a} − ${b} = ${a - b}.`);
+    case "count":
+      start = rand(15) + 1;
+      return withEx(numQ(`What number comes next?\n${start}, ${start + 1}, ${start + 2}, ...`, start + 3, "🐾", `c${start}`),
+        `The numbers go up by 1 each time, so after ${start + 2} comes ${start + 3}.`);
+    case "skip":
+      step = pick([2, 5, 10]); start = step * (rand(4) + 1);
+      seq = [start, start + step, start + step * 2];
+      return withEx(numQ(`Skip count! What comes next?\n${seq.join(", ")}, ...`, start + step * 3, "🦘", `k${step}-${start}`, step === 2 ? 1 : step / 5 + 1),
+        `We're counting by ${step}s! Each number is ${step} more: ${start + step * 2} + ${step} = ${start + step * 3}.`);
+    case "skipback":
+      step = pick([2, 5, 10]); start = step * (rand(5) + 5);
+      seq = [start, start - step, start - step * 2];
+      return withEx(numQ(`Counting backwards! What comes next?\n${seq.join(", ")}, ...`, start - step * 3, "🦘", `kb${step}-${start}`, 2),
+        `We're counting back by ${step}s! ${start - step * 2} − ${step} = ${start - step * 3}.`);
+    case "compare":
+      a = rand(20) + 1; do { b = rand(20) + 1; } while (b === a);
+      c = Math.max(a, b);
+      return { text: `Which number is bigger?`, options: shuffle([a, b]), answer: c, emoji: "🐘", key: `cmp${a}v${b}`,
+        explain: `${c} is bigger than ${Math.min(a, b)} — it comes later when we count up.` };
+    case "double": a = rand(9) + 2;
+      return withEx(numQ(`What is double ${a}?`, a * 2, "👯", `d${a}`),
+        `Double means add the same number again: ${a} + ${a} = ${a * 2}.`);
+    case "half": a = (rand(9) + 2) * 2;
+      return withEx(numQ(`What is half of ${a}?`, a / 2, "🍕", `h${a}`),
+        `Half means splitting into 2 equal groups: ${a / 2} + ${a / 2} = ${a}.`);
+    case "missing":
+      a = rand(9) + 1; c = a + rand(10) + 1; b = c - a;
+      return withEx(numQ(`${a} + ? = ${c}\nWhat is the missing number?`, b, "🕵️", `m${a}_${c}`),
+        `To find the missing number, take ${a} away from ${c}: ${c} − ${a} = ${b}.`);
+    case "groups":
+      a = rand(4) + 2; b = pick([2, 5, 10]);
+      return withEx(numQ(`${a} groups of ${b} = ?`, a * b, "🐧", `g${a}x${b}`, b === 2 ? 1 : 2),
+        `Count ${b} for each group: ${Array(a).fill(b).join(" + ")} = ${a * b}.`);
+    case "money2": {
+      const c1 = pick(COINS.slice(0, 4)), c2 = pick(COINS.slice(0, 4));
+      const tot = c1[0] + c2[0];
+      return withEx(mcq(`${c1[1]} + ${c2[1]} = how much money?`, centsLabel(tot),
+        shuffle([tot + 5, tot + 10, tot - 5, tot + 20].filter(v => v > 0 && v !== tot)).map(centsLabel), "💰", `mo${c1[1]}+${c2[1]}`),
+        `Count the cents together: ${c1[0]}c + ${c2[0]}c = ${tot}c${tot >= 100 ? ", which is " + centsLabel(tot) : ""}. Start from the bigger coin!`);
+    }
+    case "money3": {
+      const c1 = pick(COINS.slice(2)), c2 = pick(COINS.slice(2));
+      const tot = c1[0] + c2[0];
+      return withEx(mcq(`${c1[1]} + ${c2[1]} = how much money?`, centsLabel(tot),
+        shuffle([tot + 50, tot - 50, tot + 100, tot + 20].filter(v => v > 0 && v !== tot)).map(centsLabel), "💰", `mo${c1[1]}+${c2[1]}`),
+        `${c1[1]} is ${c1[0]} cents and ${c2[1]} is ${c2[0]} cents. Together: ${tot} cents = ${centsLabel(tot)}. (100 cents make $1!)`);
+    }
+    case "shape": {
+      const pool = SHAPES.filter(s => s[3] <= level);
+      const s = pick(pool);
+      return withEx(numQ(`How many sides does a ${s[0]} have? ${s[2]}`, s[1], s[2], `sh${s[0]}`),
+        s[1] === 0 ? `A circle is perfectly round — it has no straight sides at all!`
+          : `A ${s[0]} always has ${s[1]} straight sides. Try counting them: ${s[2]}`);
+    }
+    case "time": {
+      a = rand(11) + 1;
+      return withEx(mcq(`What time is half an hour after ${a} o'clock?`, `half past ${a}`,
+        [`${a} o'clock`, `half past ${a === 12 ? 1 : a + 1}`, `${a === 12 ? 1 : a + 1} o'clock`], "⏰", `t${a}`),
+        `Half an hour after ${a} o'clock, the big (minute) hand moves halfway around to the 6 — that's half past ${a}.`);
+    }
+    case "time3": {
+      a = rand(11) + 1; const nxt = a === 12 ? 1 : a + 1;
+      return withEx(mcq(`What time is 1 hour after half past ${a}?`, `half past ${nxt}`,
+        [`${nxt} o'clock`, `half past ${a}`, `${a} o'clock`], "⏰", `t3${a}`),
+        `One hour later, only the hour changes: half past ${a} becomes half past ${nxt}.`);
+    }
+  }
+}
+
+/* ============================================================
+   MATHS — Year 3 (AC: tables, division, 3-digit numbers,
+   fractions, place value, patterns, money)
+   ============================================================ */
+const mathsTypes3 = {
+  1: ["add100", "sub100", "mulE", "oddeven", "place2"],
+  2: ["mulM", "divE", "add3d", "fracH", "pattern"],
+  3: ["mulH", "divM", "sub3d", "fracT", "double2", "change10m"]
+};
+function genMaths3(level) {
+  const t = pick(mathsTypes3[level]);
+  let a, b, n, den, step, start;
+  switch (t) {
+    case "add100": a = rand(80) + 10; b = rand(99 - a) + 1;
+      return withEx(numQ(`${a} + ${b} = ?`, a + b, "🌟", `3a${a}+${b}`, 2),
+        `Add the tens first, then the ones: ${a} + ${b} = ${a + b}.`);
+    case "sub100": a = rand(85) + 15; b = rand(a - 5) + 1;
+      return withEx(numQ(`${a} − ${b} = ?`, a - b, "☄️", `3s${a}-${b}`, 2),
+        `Take away the tens first, then the ones: ${a} − ${b} = ${a - b}.`);
+    case "mulE": b = pick([2, 3, 5, 10]); a = rand(9) + 2;
+      return withEx(numQ(`${a} × ${b} = ?`, a * b, "✖️", `3m${a}x${b}`, b >= 5 ? 2 : 1),
+        `${a} × ${b} means ${a} groups of ${b}. Skip count by ${b}s ${a} times: ${a * b}!`);
+    case "mulM": b = pick([3, 4, 6]); a = rand(9) + 2;
+      return withEx(numQ(`${a} × ${b} = ?`, a * b, "✖️", `3m${a}x${b}`, 2),
+        `Use your ${b} times table: ${a} × ${b} = ${a * b}.`);
+    case "mulH": b = pick([7, 8, 9]); a = rand(9) + 2;
+      return withEx(numQ(`${a} × ${b} = ?`, a * b, "🔥", `3m${a}x${b}`, 2),
+        `Trick: ${a} × ${b} is the same as ${b} × ${a}. Answer: ${a * b}.`);
+    case "divE": b = pick([2, 5, 10]); a = rand(9) + 2;
+      return withEx(numQ(`${a * b} ÷ ${b} = ?`, a, "➗", `3d${a * b}/${b}`),
+        `Division is sharing! ${a * b} shared into groups of ${b} makes ${a} groups.`);
+    case "divM": b = pick([3, 4, 6, 7, 8, 9]); a = rand(9) + 2;
+      return withEx(numQ(`${a * b} ÷ ${b} = ?`, a, "➗", `3d${a * b}/${b}`),
+        `Think multiplication backwards: ${a} × ${b} = ${a * b}, so ${a * b} ÷ ${b} = ${a}.`);
+    case "oddeven": n = rand(98) + 1;
+      return withEx(mcq(`Is ${n} odd or even?`, n % 2 ? "odd" : "even", [n % 2 ? "even" : "odd"], "🔍", `3oe${n}`),
+        `Look at the LAST digit of ${n}. Numbers ending in 0, 2, 4, 6, 8 are even — the rest are odd.`);
+    case "place2": {
+      const d = [rand(9) + 1, rand(10), rand(10)];
+      n = d[0] * 100 + d[1] * 10 + d[2];
+      const pos = pick(d[1] ? [0, 1] : [0]);
+      const val = pos === 0 ? d[0] * 100 : d[1] * 10;
+      const digit = pos === 0 ? d[0] : d[1];
+      return withEx(numQ(`In the number ${n}, what is the VALUE of the ${digit}?`, val, "🏗️", `3p${n}${pos}`, pos === 0 ? 50 : 5),
+        `The ${digit} is in the ${pos === 0 ? "hundreds" : "tens"} place, so it's worth ${val}.`);
+    }
+    case "add3d": a = rand(400) + 100; b = rand(880 - a) + 100;
+      return withEx(numQ(`${a} + ${b} = ?`, a + b, "🚀", `3A${a}+${b}`, 10),
+        `Add hundreds, then tens, then ones: ${a} + ${b} = ${a + b}.`);
+    case "sub3d": a = rand(500) + 400; b = rand(300) + 100;
+      return withEx(numQ(`${a} − ${b} = ?`, a - b, "🛸", `3S${a}-${b}`, 10),
+        `Take away hundreds, then tens, then ones: ${a} − ${b} = ${a - b}.`);
+    case "fracH": den = pick([2, 4]); n = den * (rand(5) + 2);
+      return withEx(numQ(`What is 1/${den} of ${n}?`, n / den, "🍰", `3f${den}of${n}`),
+        `Share ${n} into ${den} equal groups — each group has ${n / den}.`);
+    case "fracT": den = pick([3, 5]); n = den * (rand(5) + 2);
+      return withEx(numQ(`What is 1/${den} of ${n}?`, n / den, "🍰", `3f${den}of${n}`),
+        `Share ${n} into ${den} equal groups — each group has ${n / den}.`);
+    case "pattern": step = pick([3, 4, 6, 9]); start = rand(10) + 1;
+      return withEx(numQ(`What comes next?\n${start}, ${start + step}, ${start + step * 2}, ...`, start + step * 3, "🔮", `3pt${step}-${start}`),
+        `The pattern adds ${step} each time: ${start + step * 2} + ${step} = ${start + step * 3}.`);
+    case "double2": a = rand(40) + 10;
+      return withEx(numQ(`What is double ${a}?`, a * 2, "👯", `3D${a}`, 2),
+        `Double the tens, double the ones, add them up: ${a} + ${a} = ${a * 2}.`);
+    case "change10m": {
+      const p = rand(9) + 1;
+      return withEx(mcq(`A toy costs $${p}. You pay with $10.\nHow much change?`, "$" + (10 - p),
+        [`$${10 - p + 1}`, `$${Math.max(1, 10 - p - 1)}`, `$${10 - p + 2}`], "💰", `3c${p}`),
+        `Count up from ${p} to 10: that's ${10 - p} dollars change.`);
+    }
+  }
+}
+
+/* ============================================================
+   MATHS — Year 4 (AC: all tables, remainders, equivalent
+   fractions, decimals, area & perimeter, big place value)
+   ============================================================ */
+const mathsTypes4 = {
+  1: ["mulAll", "place3", "mul2d", "divAll"],
+  2: ["divRem", "fracEq", "decCmp", "perim"],
+  3: ["mulWord", "area", "fracOf", "decAdd"]
+};
+const FRAC_EQ = [["1/2", ["2/4", "3/6", "5/10"]], ["1/4", ["2/8"]], ["3/4", ["6/8"]], ["1/3", ["2/6"]], ["2/5", ["4/10"]]];
+const FRAC_POOL = ["2/3", "3/5", "1/5", "3/8", "5/6", "1/8", "4/5"];
+function genMaths4(level) {
+  const t = pick(mathsTypes4[level]);
+  let a, b, n;
+  switch (t) {
+    case "mulAll": a = rand(9) + 2; b = rand(9) + 2;
+      return withEx(numQ(`${a} × ${b} = ?`, a * b, "✖️", `4m${a}x${b}`, 2),
+        `${a} × ${b} = ${a * b}. Knowing your tables makes this lightning fast!`);
+    case "divAll": b = rand(9) + 2; a = rand(9) + 2;
+      return withEx(numQ(`${a * b} ÷ ${b} = ?`, a, "➗", `4d${a * b}/${b}`),
+        `Think: what times ${b} makes ${a * b}? It's ${a}!`);
+    case "place3": {
+      const th = rand(9) + 1;
+      n = th * 1000 + (rand(9) + 1) * 100 + rand(10) * 10 + rand(10);
+      return withEx(numQ(`In the number ${n}, what is the VALUE of the ${th}?`, th * 1000, "🏗️", `4p${n}`, 500),
+        `The ${th} is in the THOUSANDS place, so it's worth ${th * 1000}.`);
+    }
+    case "mul2d": a = rand(15) + 11; b = pick([2, 3, 4]);
+      return withEx(numQ(`${a} × ${b} = ?`, a * b, "🧮", `4M${a}x${b}`, 2),
+        `Split it up: (${Math.floor(a / 10) * 10} × ${b}) + (${a % 10} × ${b}) = ${Math.floor(a / 10) * 10 * b} + ${(a % 10) * b} = ${a * b}.`);
+    case "divRem": {
+      b = pick([3, 4, 5, 6]); const q0 = rand(7) + 2, r = rand(b - 1) + 1;
+      n = b * q0 + r;
+      return withEx(mcq(`${n} ÷ ${b} = ?`, `${q0} remainder ${r}`,
+        [`${q0 + 1} remainder ${r}`, `${q0} remainder ${r === 1 ? 2 : r - 1}`, `${q0 - 1} remainder ${r}`], "➗", `4r${n}/${b}`),
+        `${b} × ${q0} = ${b * q0}, and ${n} − ${b * q0} = ${r} left over. So: ${q0} remainder ${r}.`);
+    }
+    case "fracEq": {
+      const p = pick(FRAC_EQ);
+      const correct = pick(p[1]);
+      return withEx(mcq(`Which fraction is EQUAL to ${p[0]}?`, correct, shuffle(FRAC_POOL).slice(0, 3), "🍕", `4e${p[0]}${correct}`),
+        `${p[0]} and ${correct} are equivalent — same amount of pizza, just cut into different pieces!`);
+    }
+    case "decCmp": {
+      const t1 = rand(9) + 1; let t2; do { t2 = rand(9) + 1; } while (t2 === t1);
+      const big = Math.max(t1, t2) / 10, small = Math.min(t1, t2) / 10;
+      return withEx(mcq(`Which is bigger: ${(t1 / 10).toFixed(1)} or ${(t2 / 10).toFixed(1)}?`, big.toFixed(1), [small.toFixed(1)], "⚖️", `4c${t1}v${t2}`),
+        `${big.toFixed(1)} means ${big * 10} tenths and ${small.toFixed(1)} means ${small * 10} tenths — ${big.toFixed(1)} wins!`);
+    }
+    case "perim": {
+      const l = rand(8) + 3, w = rand(l - 2) + 2;
+      return withEx(numQ(`A rectangle is ${l} m long and ${w} m wide.\nWhat is its PERIMETER?`, 2 * (l + w), "📐", `4P${l}x${w}`, 2),
+        `Perimeter = all the way around: ${l} + ${w} + ${l} + ${w} = ${2 * (l + w)} m.`);
+    }
+    case "area": {
+      const l = rand(7) + 3, w = rand(5) + 2;
+      return withEx(mcq(`A rectangle is ${l} m long and ${w} m wide.\nWhat is its AREA?`, `${l * w} square metres`,
+        [`${2 * (l + w)} square metres`, `${l + w} square metres`, `${l * w + l} square metres`], "🟩", `4A${l}x${w}`),
+        `Area = length × width: ${l} × ${w} = ${l * w} square metres. (Perimeter is the trap answer!)`);
+    }
+    case "mulWord": {
+      a = rand(6) + 3; b = pick([4, 5, 6, 7, 8]);
+      const thing = pick(["pencils", "marbles", "stickers", "apples", "shells"]);
+      return withEx(numQ(`There are ${a} boxes with ${b} ${thing} in each.\nHow many ${thing} altogether?`, a * b, "📦", `4w${a}x${b}`, 2),
+        `${a} boxes of ${b}: ${a} × ${b} = ${a * b} ${thing}.`);
+    }
+    case "fracOf": {
+      const [num, den] = pick([[3, 4], [2, 3], [3, 5], [2, 5]]);
+      n = den * (rand(4) + 2);
+      return withEx(numQ(`What is ${num}/${den} of ${n}?`, num * (n / den), "🍰", `4f${num}/${den}of${n}`, 2),
+        `First find 1/${den} of ${n} = ${n / den}. Then × ${num}: ${n / den} × ${num} = ${num * (n / den)}.`);
+    }
+    case "decAdd": {
+      const t1 = rand(9) + 1, t2 = rand(9) + 1, sum = (t1 + t2) / 10;
+      return withEx(mcq(`${(t1 / 10).toFixed(1)} + ${(t2 / 10).toFixed(1)} = ?`, sum.toFixed(1),
+        [((t1 + t2 + 1) / 10).toFixed(1), ((Math.max(1, t1 + t2 - 1)) / 10).toFixed(1), ((t1 + t2 + 2) / 10).toFixed(1)], "🔢", `4da${t1}+${t2}`),
+        `Add the tenths like whole numbers: ${t1} + ${t2} = ${t1 + t2} tenths = ${sum.toFixed(1)}.`);
+    }
+  }
+}
+
+/* ============================================================
+   ENGLISH — banks + generators (AU Year 2)
+   ============================================================ */
+const SPELLING = [ // [correct, [wrong...], level]
+  ["because", ["becos", "becuase", "becoz"], 2], ["friend", ["frend", "freind", "frind"], 2],
+  ["school", ["skool", "shcool", "scool"], 2], ["little", ["littel", "litle", "littal"], 1],
+  ["house", ["howse", "hause", "huose"], 1], ["said", ["sed", "sayd", "saide"], 1],
+  ["they", ["thay", "thei", "tey"], 1], ["when", ["wen", "whan", "whn"], 1],
+  ["night", ["nite", "nigt", "nihgt"], 2], ["animal", ["animul", "aminal", "anamal"], 2],
+  ["water", ["watter", "warter", "woter"], 1], ["people", ["peeple", "peopel", "pepole"], 3],
+  ["beautiful", ["butiful", "beutiful", "beautifull"], 3], ["favourite", ["favorite?", "favrite", "faverite"], 3],
+  ["morning", ["morening", "mourning?", "morninng"], 2], ["jumped", ["jumpt", "jumppd", "jumpid"], 1],
+  ["rocket", ["rockit", "roket", "rocet"], 1], ["planet", ["plannet", "planit", "plenet"], 2],
+  ["koala", ["kowala", "koalla", "kaola"], 2], ["should", ["shoud", "shuld", "shood"], 3]
+];
+const PLURALS = [ // [singular, plural, wrongs, level]
+  ["cat", "cats", ["cates", "catys"], 1], ["dog", "dogs", ["doges", "dogies"], 1],
+  ["star", "stars", ["stares", "starz"], 1], ["rocket", "rockets", ["rocketes", "rocketies"], 1],
+  ["box", "boxes", ["boxs", "boxies"], 2], ["bus", "buses", ["buss", "busies"], 2],
+  ["fox", "foxes", ["foxs", "foxies"], 2], ["brush", "brushes", ["brushs", "brushies"], 2],
+  ["baby", "babies", ["babys", "babyes"], 2], ["puppy", "puppies", ["puppys", "puppyes"], 2],
+  ["bunny", "bunnies", ["bunnys", "bunnyes"], 2], ["mouse", "mice", ["mouses", "mices"], 3],
+  ["child", "children", ["childs", "childes"], 3], ["foot", "feet", ["foots", "feets"], 3],
+  ["tooth", "teeth", ["tooths", "teeths"], 3], ["sheep", "sheep", ["sheeps", "sheepes"], 3]
+];
+const RHYME_FAMILIES = [
+  ["cat", ["hat", "bat", "mat"]], ["moon", ["spoon", "soon", "balloon"]],
+  ["star", ["car", "far", "jar"]], ["frog", ["log", "dog", "fog"]],
+  ["night", ["light", "bright", "right"]], ["bee", ["tree", "sea", "key"]],
+  ["cake", ["lake", "snake", "rake"]], ["king", ["ring", "sing", "wing"]]
+];
+const OPPOSITES = [
+  ["hot", "cold"], ["big", "small"], ["up", "down"], ["fast", "slow"], ["happy", "sad"],
+  ["day", "night"], ["open", "closed"], ["empty", "full"], ["light", "heavy"],
+  ["loud", "quiet"], ["wet", "dry"], ["hard", "soft"], ["tall", "short"], ["first", "last"]
+];
+const SENTENCES = [ // [correct, wrongs, level]
+  ["The dog ran fast.", ["the dog ran fast.", "The dog ran fast", "the dog ran fast"], 1],
+  ["My name is Rayah.", ["my name is Rayah.", "My name is rayah.", "my name is rayah"], 1],
+  ["Where is my hat?", ["Where is my hat.", "where is my hat?", "Where is my hat"], 2],
+  ["We live in Australia.", ["we live in australia.", "We live in australia.", "we live in Australia"], 2],
+  ["Look at that rocket!", ["look at that rocket!", "Look at that rocket", "look at that rocket."], 2],
+  ["I saw a koala today.", ["i saw a koala today.", "I saw a koala today", "i saw a koala today"], 1],
+  ["Can you see the stars?", ["Can you see the stars.", "can you see the stars?", "Can you see the stars"], 3],
+  ["On Monday we went swimming.", ["on monday we went swimming.", "On monday we went swimming.", "on Monday we went swimming"], 3]
+];
+const FILL_BLANK = [ // [sentence with ___, correct, wrongs, level]
+  ["The rocket ___ into space.", "zoomed", ["sleeped", "eated", "swimmed"], 1],
+  ["The koala ___ in the gum tree.", "sleeps", ["barks", "swims", "flies"], 1],
+  ["I ___ my teeth every morning.", "brush", ["jump", "throw", "sing"], 1],
+  ["The robot ___ across the room.", "walked", ["flied", "runned", "swum"], 2],
+  ["Yesterday we ___ to the beach.", "went", ["goed", "go", "gone"], 2],
+  ["The kangaroo ___ over the fence.", "jumped", ["jump", "jumping", "jumps?"], 2],
+  ["She ___ a wonderful story.", "wrote", ["writed", "written", "writing"], 3],
+  ["The stars ___ brightly at night.", "shine", ["shines", "shining", "shined?"], 2],
+  ["Tomorrow I ___ visit Grandma.", "will", ["was", "did", "am"], 3],
+  ["The astronauts ___ eating space food.", "are", ["is", "am", "be"], 3]
+];
+const COMPOUNDS = [
+  ["sun", "flower", "sunflower", ["flowersun", "sunflow", "sunpetal"]],
+  ["rain", "bow", "rainbow", ["bowrain", "rainbelt", "rainarc"]],
+  ["foot", "ball", "football", ["ballfoot", "footballs?", "kickball?"]],
+  ["star", "fish", "starfish", ["fishstar", "starfin", "seastar?"]],
+  ["butter", "fly", "butterfly", ["flybutter", "butterwing", "flutterby"]],
+  ["cup", "cake", "cupcake", ["cakecup", "cupsweet", "mugcake"]],
+  ["sea", "horse", "seahorse", ["horsesea", "seapony", "waterhorse"]],
+  ["moon", "light", "moonlight", ["lightmoon", "moonshine?", "moonglow"]]
+];
+const WORD_CLASS = [ // [question, correct, wrongs] — level 3
+  ["Which word is a NOUN (a thing)?\n\"The kangaroo jumps high.\"", "kangaroo", ["jumps", "high", "the"]],
+  ["Which word is a VERB (a doing word)?\n\"The robot dances all day.\"", "dances", ["robot", "all", "day"]],
+  ["Which word is a NOUN (a thing)?\n\"My rocket flies fast.\"", "rocket", ["flies", "fast", "my"]],
+  ["Which word is a VERB (a doing word)?\n\"The wombat digs a burrow.\"", "digs", ["wombat", "burrow", "a"]],
+  ["Which word is an ADJECTIVE (describing word)?\n\"The fluffy koala sleeps.\"", "fluffy", ["koala", "sleeps", "the"]],
+  ["Which word is an ADJECTIVE (describing word)?\n\"A shiny robot waved.\"", "shiny", ["robot", "waved", "a"]]
+];
+
+const englishTypes = {
+  1: ["spelling", "plural", "rhyme", "opposite", "fill", "sentence"],
+  2: ["spelling", "plural", "rhyme", "opposite", "fill", "sentence", "compound"],
+  3: ["spelling", "plural", "opposite", "fill", "sentence", "compound", "wordclass"]
+};
+
+// strip the "?" markers used above to flag intentionally-tricky distractors
+const clean = w => w.replace("?", "");
+
+function pluralRule(sing, plur) {
+  if (plur === sing) return `"${sing}" is a special word — it stays the same for one or for many!`;
+  if (plur === sing + "s") return `For most words we just add -s: ${sing} → ${plur}.`;
+  if (plur === sing + "es") return `Words ending in s, x, sh or ch add -es: ${sing} → ${plur}.`;
+  if (sing.endsWith("y") && plur.endsWith("ies")) return `When a word ends in y, change the y to -ies: ${sing} → ${plur}.`;
+  return `"${sing}" is a special word that breaks the rules — the plural is "${plur}"!`;
+}
+
+function genEnglish(level) {
+  if (save.year === 3) return genEnglish3(level);
+  if (save.year === 4) return genEnglish4(level);
+  return genEnglish2(level);
+}
+
+function genEnglish2(level) {
+  const t = pick(englishTypes[level]);
+  switch (t) {
+    case "spelling": {
+      const pool = SPELLING.filter(s => s[2] <= level);
+      const s = pick(pool);
+      return withEx(mcq("Which word is spelled correctly?", s[0], s[1].map(clean), "✏️", "sp" + s[0]),
+        `The correct spelling is "${s[0]}". Spell it out loud: ${s[0].toUpperCase().split("").join(" - ")}.`);
+    }
+    case "plural": {
+      const pool = PLURALS.filter(p => p[3] <= level);
+      const p = pick(pool);
+      return withEx(mcq(`One ${p[0]}, two ... ?\n(What is the plural of "${p[0]}"?)`, p[1], p[2].map(clean), "🐑", "pl" + p[0]),
+        pluralRule(p[0], p[1]));
+    }
+    case "rhyme": {
+      const fam = pick(RHYME_FAMILIES);
+      const correct = pick(fam[1]);
+      const wrongs = shuffle(RHYME_FAMILIES.filter(f => f !== fam).map(f => pick(f[1]))).slice(0, 3);
+      return withEx(mcq(`Which word rhymes with "${fam[0]}"?`, correct, wrongs, "🎵", "rh" + fam[0]),
+        `Rhyming words end with the same sound. Say them together: "${fam[0]}" ... "${correct}" — hear the match?`);
+    }
+    case "opposite": {
+      const o = pick(OPPOSITES);
+      const wrongs = shuffle(OPPOSITES.filter(p => p !== o).map(p => pick(p))).slice(0, 3);
+      return withEx(mcq(`What is the opposite of "${o[0]}"?`, o[1], wrongs, "🔄", "op" + o[0]),
+        `Opposites mean completely different things: "${o[0]}" and "${o[1]}" are a famous opposite pair!`);
+    }
+    case "sentence": {
+      const pool = SENTENCES.filter(s => s[2] <= level);
+      const s = pick(pool);
+      return withEx(mcq("Which sentence is written correctly?", s[0], s[1], "📝", "se" + s[0]),
+        `A sentence starts with a capital letter and ends with . ! or ? Special names (like people and places) get capitals too.`);
+    }
+    case "fill": {
+      const pool = FILL_BLANK.filter(f => f[3] <= level);
+      const f = pick(pool);
+      return withEx(mcq(f[0], f[1], f[2].map(clean), "🧩", "fi" + f[0]),
+        `"${f[1]}" fits best. Read it back to check: "${f[0].replace("___", f[1])}" — sounds right!`);
+    }
+    case "compound": {
+      const c = pick(COMPOUNDS);
+      return withEx(mcq(`${c[0]} + ${c[1]} makes which word?`, c[2], c[3].map(clean), "🔗", "co" + c[2]),
+        `Joining two small words makes a compound word: ${c[0]} + ${c[1]} = ${c[2]}!`);
+    }
+    case "wordclass": {
+      const w = pick(WORD_CLASS);
+      const ex = w[0].includes("NOUN") ? `A noun names a person, animal, place or thing — "${w[1]}" is a thing you can point to!`
+        : w[0].includes("VERB") ? `A verb is a doing word — "${w[1]}" tells us what is happening.`
+        : `An adjective describes what something is like — "${w[1]}" paints the picture!`;
+      return withEx(mcq(w[0], w[1], w[2], "🔍", "wc" + w[1]), ex);
+    }
+  }
+}
+
+/* ============================================================
+   ENGLISH — Year 3 & Year 4 banks
+   ============================================================ */
+const SPELLING3 = [
+  ["thought", ["thort", "thougt", "thawt"], 1], ["enough", ["enuf", "enogh", "enuff"], 1],
+  ["question", ["queston", "qestion", "questoin"], 1], ["listen", ["lissen", "lisen", "listin"], 1],
+  ["through", ["thru", "throught", "thruogh"], 2], ["knight", ["knigt", "kniht", "nnight"], 2],
+  ["laughed", ["laffed", "laughd", "lauged"], 2], ["surprise", ["suprise", "surprize", "serprise"], 2],
+  ["suddenly", ["sudenly", "suddenley", "sudennly"], 2], ["different", ["diffrent", "diferent", "differant"], 3],
+  ["important", ["importent", "importint", "imporant"], 3], ["remember", ["remeber", "rememer", "remembor"], 3]
+];
+const SPELLING4 = [
+  ["island", ["iland", "isand", "islend"], 1], ["answer", ["anser", "awnser", "ansewer"], 1],
+  ["believe", ["beleive", "belive", "beleave"], 1], ["weird", ["wierd", "weerd", "wird"], 2],
+  ["knowledge", ["knowlege", "nolege", "knowledg"], 2], ["straight", ["strate", "streight", "staright"], 2],
+  ["tomorrow", ["tommorow", "tomorow", "tommorrow"], 2], ["business", ["busness", "bussiness", "bisness"], 3],
+  ["probably", ["probly", "probally", "probabley"], 3], ["exercise", ["excercise", "exersize", "exercize"], 3],
+  ["separate", ["seperate", "separet", "seprate"], 3]
+];
+const CONTRACTIONS = [
+  ["do not", "don't", ["do'nt", "dont", "d'ont"]], ["can not", "can't", ["ca'nt", "cant", "c'ant"]],
+  ["it is", "it's", ["its", "i'ts", "its'"]], ["I am", "I'm", ["Im", "I'am", "I m'"]],
+  ["they are", "they're", ["their", "there", "theyre"]], ["we will", "we'll", ["well", "we'il", "wel'l"]],
+  ["she is", "she's", ["shes", "shes'", "sh'es"]], ["would not", "wouldn't", ["would'nt", "wouldnt", "wouldnt'"]]
+];
+const HOMO1 = [ // [sentence, answer, wrongs, explain]
+  ["We are going ___ the beach.", "to", ["too", "two", "tow"], "'To' shows where you're going. 'Too' means also, and 'two' is the number 2."],
+  ["I ate ___ many lollies!", "too", ["to", "two", "tue"], "'Too' means 'more than enough'. 'To' shows direction, 'two' is the number."],
+  ["___ dog is very fluffy.", "Their", ["There", "They're", "Theyre"], "'Their' means it belongs to them. 'There' is a place, and 'they're' = they are."],
+  ["Look over ___!", "there", ["their", "they're", "theyre"], "'There' points to a place. 'Their' shows owning, 'they're' = they are."],
+  ["I can ___ the birds singing.", "hear", ["here", "heer", "hare"], "You HEAR with your EAR — 'hear' has 'ear' hiding inside it!"],
+  ["Come over ___ right now.", "here", ["hear", "heare", "heer"], "'Here' means this place. 'Hear' is what your ears do."]
+];
+const HOMO2 = [
+  ["I don't know ___ it will rain.", "whether", ["weather", "wether", "weathir"], "'Whether' is for choices; 'weather' is rain, sun and wind."],
+  ["The ___ is sunny today.", "weather", ["whether", "wether", "weathere"], "'Weather' = sun, rain and wind. 'Whether' is for choices."],
+  ["Please ___ your name at the top.", "write", ["right", "rite", "wright"], "'Write' is what you do with a pencil. 'Right' means correct, or the opposite of left."],
+  ["I ___ the answer to that question!", "know", ["no", "noe", "knowe"], "'Know' means it's in your brain. 'No' is the opposite of yes."],
+  ["She ___ the ball to me.", "threw", ["through", "thru", "throo"], "'Threw' is the past tense of throw. 'Through' means in one side and out the other."]
+];
+const HOMO3 = [
+  ["We walked ___ the dark forest.", "through", ["threw", "thru", "throo"], "'Through' = in one side, out the other. 'Threw' = tossed something."],
+  ["The ___ flew on her broomstick.", "witch", ["which", "wich", "withc"], "A 'witch' wears a pointy hat; 'which' asks a question."],
+  ["___ book do you want?", "Which", ["Witch", "Wich", "Whitch"], "'Which' asks about choices; a 'witch' rides a broom!"],
+  ["The table is made of ___.", "wood", ["would", "wud", "woud"], "'Wood' comes from trees. 'Would' is a helping word: 'I would like...'"],
+  ["We drove ___ the school on the way home.", "past", ["passed", "paste", "passt"], "'Past' = beyond a place. 'Passed' = went by (a doing word)."]
+];
+const SYN3 = [["happy", "glad"], ["big", "huge"], ["fast", "quick"], ["angry", "cross"], ["cold", "chilly"], ["begin", "start"], ["shout", "yell"], ["small", "tiny"]];
+const SYN4 = [["brave", "courageous"], ["tired", "exhausted"], ["smart", "clever"], ["scared", "terrified"], ["old", "ancient"], ["quiet", "silent"], ["happy", "delighted"], ["strange", "peculiar"]];
+const AFFIX3 = [ // [word, meaning, affix explanation]
+  ["unhappy", "not happy", "'un-' at the start means NOT"],
+  ["unlock", "open the lock", "'un-' undoes the action"],
+  ["retell", "tell again", "'re-' at the start means AGAIN"],
+  ["redo", "do again", "'re-' at the start means AGAIN"],
+  ["unkind", "not kind", "'un-' at the start means NOT"],
+  ["replay", "play again", "'re-' at the start means AGAIN"]
+];
+const AFFIX4 = [
+  ["disagree", "not agree", "'dis-' at the start means NOT or the opposite"],
+  ["misspell", "spell wrongly", "'mis-' at the start means WRONGLY"],
+  ["preheat", "heat before", "'pre-' at the start means BEFORE"],
+  ["impossible", "not possible", "'im-' at the start means NOT"],
+  ["careful", "full of care", "'-ful' at the end means FULL OF"],
+  ["fearless", "without fear", "'-less' at the end means WITHOUT"],
+  ["helpful", "full of help", "'-ful' at the end means FULL OF"],
+  ["useless", "without use", "'-less' at the end means WITHOUT"]
+];
+const TENSE3 = [["run", "ran"], ["go", "went"], ["eat", "ate"], ["swim", "swam"], ["see", "saw"], ["catch", "caught"], ["fly", "flew"], ["sing", "sang"]];
+const TENSE4 = [["begin", "began"], ["bring", "brought"], ["think", "thought"], ["teach", "taught"], ["write", "wrote"], ["speak", "spoke"], ["fall", "fell"], ["draw", "drew"]];
+const CONJ3 = [
+  ["I wore a coat ___ it was cold.", "because", ["but", "or", "if"]],
+  ["It started to rain, ___ we went inside.", "so", ["but", "or", "if"]],
+  ["You can have juice ___ milk.", "or", ["so", "because", "if"]],
+  ["I like tea ___ I don't like coffee.", "but", ["or", "if", "because"]],
+  ["___ you are ready, we can go.", "When", ["Or", "But", "So"]],
+  ["I will get wet ___ I forget my umbrella.", "if", ["or", "but", "so"]]
+];
+const COLLECTIVE = [["birds", "flock"], ["cows", "herd"], ["fish", "school"], ["bees", "swarm"], ["wolves", "pack"], ["puppies", "litter"], ["lions", "pride"]];
+const SIMILES = [["as brave as a ___", "lion"], ["as quiet as a ___", "mouse"], ["as busy as a ___", "bee"], ["as cold as ___", "ice"], ["as light as a ___", "feather"], ["as slow as a ___", "snail"], ["as sly as a ___", "fox"], ["as strong as an ___", "ox"]];
+const ADVERB4 = [
+  ["The turtle walked slowly home.", "slowly", ["turtle", "walked", "home"]],
+  ["She sang beautifully at the concert.", "beautifully", ["sang", "concert", "she"]],
+  ["He quickly grabbed his bag.", "quickly", ["grabbed", "bag", "his"]],
+  ["The children played happily outside.", "happily", ["children", "played", "outside"]],
+  ["Dad drove carefully in the rain.", "carefully", ["drove", "rain", "Dad"]]
+];
+const ITS4 = [
+  ["___ starting to rain.", "It's", ["Its", "Its'", "Itss"], "It's = it is. The apostrophe shows the missing letter."],
+  ["The wombat dug ___ burrow.", "its", ["it's", "its'", "itis"], "'Its' (no apostrophe) means belonging to it — the burrow belongs to the wombat."],
+  ["___ been a long day.", "It's", ["Its", "Its'", "Itz"], "It's = it has here. Apostrophe for the missing letters!"],
+  ["The bird flapped ___ wings.", "its", ["it's", "its'", "itss"], "Belonging = 'its' with NO apostrophe."]
+];
+const POSS4 = [
+  ["The bag belongs to the girl. It is ___ bag.", "the girl's", ["the girls", "the girls'", "the girl"], "One girl owns it: apostrophe BEFORE the s — girl's."],
+  ["The toys belong to the babies. They are the ___ toys.", "babies'", ["baby's", "babies", "babys'"], "More than one baby: apostrophe AFTER the s — babies'."],
+  ["The bone belongs to the dog. It is the ___ bone.", "dog's", ["dogs", "dogs'", "dogg"], "One dog owns it: apostrophe before the s — dog's."],
+  ["The room belongs to the children. It is the ___ room.", "children's", ["childrens", "childrens'", "children"], "'Children' is already plural, so add 's: children's."]
+];
+
+const eng3Types = {
+  1: ["spelling", "contraction", "homophone", "synonym"],
+  2: ["homophone", "affix", "tense", "conjunction"],
+  3: ["homophone2", "tense", "affix", "spelling"]
+};
+function genEnglish3(level) {
+  const t = pick(eng3Types[level]);
+  switch (t) {
+    case "spelling": {
+      const s = pick(SPELLING3.filter(x => x[2] <= level));
+      return withEx(mcq("Which word is spelled correctly?", s[0], s[1], "✏️", "3sp" + s[0]),
+        `The correct spelling is "${s[0]}". Spell it out loud: ${s[0].toUpperCase().split("").join(" - ")}.`);
+    }
+    case "contraction": {
+      const c = pick(CONTRACTIONS);
+      return withEx(mcq(`Which is the short way (contraction) to write "${c[0]}"?`, c[1], c[2], "✂️", "3ct" + c[1]),
+        `"${c[0]}" squeezes into "${c[1]}" — the apostrophe takes the place of the missing letters!`);
+    }
+    case "homophone": { const h = pick(HOMO1); return withEx(mcq(h[0], h[1], h[2], "👂", "3h" + h[0]), h[3]); }
+    case "homophone2": { const h = pick(HOMO2); return withEx(mcq(h[0], h[1], h[2], "👂", "3H" + h[0]), h[3]); }
+    case "synonym": {
+      const s = pick(SYN3);
+      const wrongs = shuffle(SYN3.filter(p => p !== s).map(p => p[1])).slice(0, 3);
+      return withEx(mcq(`Which word means almost the SAME as "${s[0]}"?`, s[1], wrongs, "🪞", "3sy" + s[0]),
+        `"${s[0]}" and "${s[1]}" are synonyms — different words with almost the same meaning.`);
+    }
+    case "affix": {
+      const a = pick(AFFIX3);
+      const wrongs = shuffle(AFFIX3.filter(x => x !== a).map(x => x[0])).slice(0, 3);
+      return withEx(mcq(`Which word means "${a[1]}"?`, a[0], wrongs, "🧩", "3af" + a[0]), a[2] + `. So "${a[0]}" means ${a[1]}.`);
+    }
+    case "tense": {
+      const v = pick(TENSE3);
+      return withEx(mcq(`What is the PAST TENSE of "${v[0]}"?\n(Yesterday, I ___ ...)`, v[1],
+        [v[0] + "ed", v[0] + "s", v[0] + "ing"], "⏪", "3t" + v[0]),
+        `"${v[0]}" is a tricky verb — it doesn't just add -ed. Yesterday, I ${v[1]}.`);
+    }
+    case "conjunction": {
+      const c = pick(CONJ3);
+      return withEx(mcq(c[0], c[1], c[2], "🔗", "3cj" + c[0]),
+        `"${c[1]}" joins the two ideas so the sentence makes sense. Read it back to check!`);
+    }
+  }
+}
+
+const eng4Types = {
+  1: ["spelling", "homophone2", "collective", "synonym"],
+  2: ["simile", "adverb", "affix", "itsits"],
+  3: ["homophone3", "tense", "poss", "simile"]
+};
+function genEnglish4(level) {
+  const t = pick(eng4Types[level]);
+  switch (t) {
+    case "spelling": {
+      const s = pick(SPELLING4.filter(x => x[2] <= level));
+      return withEx(mcq("Which word is spelled correctly?", s[0], s[1], "✏️", "4sp" + s[0]),
+        `The correct spelling is "${s[0]}". Spell it out loud: ${s[0].toUpperCase().split("").join(" - ")}.`);
+    }
+    case "homophone2": { const h = pick(HOMO2); return withEx(mcq(h[0], h[1], h[2], "👂", "4h" + h[0]), h[3]); }
+    case "homophone3": { const h = pick(HOMO3); return withEx(mcq(h[0], h[1], h[2], "👂", "4H" + h[0]), h[3]); }
+    case "collective": {
+      const c = pick(COLLECTIVE);
+      const wrongs = shuffle(COLLECTIVE.filter(p => p !== c).map(p => p[1])).slice(0, 3);
+      return withEx(mcq(`A group of ${c[0]} is called a ___ of ${c[0]}.`, c[1], wrongs, "🐾", "4co" + c[0]),
+        `A ${c[1]} of ${c[0]}! Collective nouns are special names for groups of things.`);
+    }
+    case "synonym": {
+      const s = pick(SYN4);
+      const wrongs = shuffle(SYN4.filter(p => p !== s).map(p => p[1])).slice(0, 3);
+      return withEx(mcq(`Which word means almost the SAME as "${s[0]}"?`, s[1], wrongs, "🪞", "4sy" + s[0]),
+        `"${s[0]}" and "${s[1]}" are synonyms. Using fancy synonyms makes your writing sparkle!`);
+    }
+    case "simile": {
+      const s = pick(SIMILES);
+      const wrongs = shuffle(SIMILES.filter(p => p !== s).map(p => p[1])).slice(0, 3);
+      return withEx(mcq(`Finish the simile: "${s[0]}"`, s[1], wrongs, "🎭", "4si" + s[0]),
+        `A simile compares things using 'as' or 'like'. "${s[0].replace("___", s[1])}" paints a picture!`);
+    }
+    case "adverb": {
+      const a = pick(ADVERB4);
+      return withEx(mcq(`Which word is the ADVERB (tells HOW)?\n"${a[0]}"`, a[1], a[2], "🔍", "4ad" + a[1]),
+        `"${a[1]}" tells us HOW it happened. Lots of adverbs end in -ly!`);
+    }
+    case "affix": {
+      const a = pick(AFFIX4);
+      const wrongs = shuffle(AFFIX4.filter(x => x !== a).map(x => x[0])).slice(0, 3);
+      return withEx(mcq(`Which word means "${a[1]}"?`, a[0], wrongs, "🧩", "4af" + a[0]), a[2] + `. So "${a[0]}" means ${a[1]}.`);
+    }
+    case "tense": {
+      const v = pick(TENSE4);
+      return withEx(mcq(`What is the PAST TENSE of "${v[0]}"?\n(Yesterday, I ___ ...)`, v[1],
+        [v[0] + "ed", v[0] + "s", v[0] + "ing"], "⏪", "4t" + v[0]),
+        `"${v[0]}" is an irregular verb. Yesterday, I ${v[1]}.`);
+    }
+    case "itsits": { const i = pick(ITS4); return withEx(mcq(i[0], i[1], i[2], "🎯", "4it" + i[0]), i[3]); }
+    case "poss": { const p = pick(POSS4); return withEx(mcq(p[0], p[1], p[2], "🔑", "4po" + p[0]), p[3]); }
+  }
+}
+
+/* ============================================================
+   SCIENCE — question bank (AU Year 2: biology, chemistry,
+   physics, Earth & space basics)
+   ============================================================ */
+const SCIENCE_BANK = [
+  // [question, correct, wrongs, emoji, level, explanation]
+  ["Which of these is a LIVING thing?", "koala", ["rock", "spoon", "cloud"], "🐨", 1,
+    "Living things grow, move, eat and breathe — a koala does all of these!"],
+  ["Which of these is a LIVING thing?", "gum tree", ["car", "moon", "chair"], "🌳", 1,
+    "Plants are living too! Trees grow, drink water and make seeds."],
+  ["Which of these is NOT living?", "rock", ["kangaroo", "flower", "fish"], "🪨", 1,
+    "A rock doesn't eat, grow or breathe — so it's not alive."],
+  ["What do all living things need?", "water", ["television", "shoes", "money"], "💧", 1,
+    "Every living thing — plants, animals and people — needs water to survive."],
+  ["What do plants need to grow?", "sunlight and water", ["milk and cookies", "music", "blankets"], "🌱", 1,
+    "Plants make their own food using sunlight, water and air. Clever!"],
+  ["A kangaroo is a ...", "mammal", ["bird", "fish", "insect"], "🦘", 2,
+    "Mammals have fur and feed their babies milk — kangaroos, koalas and YOU are mammals!"],
+  ["A kookaburra is a ...", "bird", ["mammal", "reptile", "fish"], "🐦", 2,
+    "Birds have feathers, wings and beaks, and they lay eggs."],
+  ["A crocodile is a ...", "reptile", ["mammal", "bird", "insect"], "🐊", 2,
+    "Reptiles have dry, scaly skin and most lay eggs — like crocodiles, snakes and lizards."],
+  ["A shark is a ...", "fish", ["mammal", "reptile", "insect"], "🦈", 2,
+    "Sharks live in water and breathe with gills — that makes them fish!"],
+  ["A butterfly is an ...", "insect", ["bird", "fish", "reptile"], "🦋", 2,
+    "Insects have 6 legs and 3 body parts. Count a butterfly's legs — 6!"],
+  ["A frog is an ...", "amphibian", ["insect", "bird", "mammal"], "🐸", 3,
+    "Amphibians are amazing — they can live in water AND on land!"],
+  ["What does a caterpillar turn into?", "butterfly", ["bee", "bird", "spider"], "🐛", 1,
+    "The caterpillar builds a chrysalis, and inside it slowly changes into a butterfly!"],
+  ["What does a tadpole grow into?", "frog", ["fish", "duck", "turtle"], "🐸", 1,
+    "Tadpoles grow legs, lose their tails and hop out of the water as frogs!"],
+  ["Which animal hatches from an egg?", "chicken", ["cow", "dog", "kangaroo"], "🥚", 1,
+    "Birds like chickens hatch from eggs. Cows, dogs and kangaroos are born alive."],
+  ["A joey is a baby ...", "kangaroo", ["dog", "bird", "crocodile"], "🦘", 1,
+    "A baby kangaroo is called a joey — it's tiny when born and grows in mum's pouch!"],
+  ["Which baby animal comes from a chrysalis?", "butterfly", ["puppy", "chick", "joey"], "🦋", 3,
+    "Inside the chrysalis, the caterpillar's body completely changes into a butterfly. It's called metamorphosis!"],
+  ["Where does a baby kangaroo live at first?", "in its mum's pouch", ["in a nest", "underwater", "in a cave"], "🦘", 2,
+    "Kangaroos are marsupials — animals whose babies grow safe and warm in a pouch."],
+  ["Which material is best for a window?", "glass", ["wood", "wool", "paper"], "🪟", 2,
+    "Glass is hard AND see-through, so light comes in and you can see out!"],
+  ["Which material is stretchy and bendy?", "rubber", ["glass", "rock", "metal"], "🎈", 2,
+    "Rubber can stretch and bend, then spring back to its shape — like a balloon or a bouncy ball."],
+  ["Which material would keep you dry in the rain?", "plastic raincoat", ["paper hat", "wool jumper", "cotton t-shirt"], "🌧️", 2,
+    "Plastic is waterproof — rain slides right off instead of soaking in!"],
+  ["A metal spoon feels ...", "hard and smooth", ["soft and fluffy", "wet and squishy", "stretchy"], "🥄", 1,
+    "Metal is a hard, smooth, shiny material — great for spoons and robots!"],
+  ["Which material comes from trees?", "wood", ["glass", "metal", "plastic"], "🌳", 1,
+    "Wood comes from the trunks and branches of trees."],
+  ["Which material comes from sheep?", "wool", ["silk", "plastic", "leather"], "🐑", 2,
+    "Sheep get a haircut (shearing!) and their woolly coat becomes jumpers and blankets."],
+  ["Kicking a ball is a ...", "push", ["pull", "twist", "float"], "⚽", 1,
+    "A push moves things AWAY from you — like kicking a ball across the park."],
+  ["Opening a drawer towards you is a ...", "pull", ["push", "drop", "bounce"], "🗄️", 1,
+    "A pull moves things TOWARDS you — like pulling a drawer open."],
+  ["A magnet can pick up things made of ...", "iron", ["wood", "plastic", "paper"], "🧲", 3,
+    "Magnets attract some metals, like iron and steel — but not wood, plastic or paper."],
+  ["What makes a swing move higher?", "a bigger push", ["a whisper", "closing your eyes", "sitting still"], "🎠", 2,
+    "A bigger push means more force — and more force makes the swing go higher!"],
+  ["The Sun gives us ...", "light and heat", ["rain and snow", "wind", "darkness"], "☀️", 1,
+    "The Sun is a giant star that warms the Earth and lights up our days."],
+  ["When can we see the stars?", "at night", ["at lunchtime", "in the morning", "at recess"], "🌟", 1,
+    "The stars are always there, but we only see them when the sky is dark at night."],
+  ["Day and night happen because the Earth ...", "spins around", ["stops still", "gets bigger", "jumps"], "🌏", 2,
+    "Earth spins once every day — the side facing the Sun has day, the other side has night!"],
+  ["The Moon travels around the ...", "Earth", ["Sun's core", "clouds", "sea"], "🌙", 2,
+    "The Moon orbits (travels around) the Earth — one full trip takes about a month."],
+  ["How many planets are in our Solar System?", "8", ["3", "12", "100"], "🪐", 3,
+    "The 8 planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune!"],
+  ["Which planet do we live on?", "Earth", ["Mars", "Jupiter", "the Moon"], "🌏", 1,
+    "Earth is our home planet — the only one we know with air, oceans and koalas!"],
+  ["In Australia, Christmas comes in which season?", "summer", ["winter", "autumn", "spring"], "🎄", 2,
+    "Australia's seasons are opposite to the top half of the world — December is summer here!"],
+  ["Which season is the coldest in Australia?", "winter", ["summer", "spring", "autumn"], "🧣", 1,
+    "Winter in Australia is June, July and August — time for jumpers! Brrr!"],
+  ["Rain falls from ...", "clouds", ["the Sun", "the Moon", "stars"], "🌧️", 1,
+    "Clouds are made of tiny water drops. When they get too heavy, they fall as rain!"],
+  ["When might you see a rainbow?", "when it's sunny and raining", ["at midnight", "when it snows", "in the dark"], "🌈", 2,
+    "Sunlight shining through raindrops splits into all the rainbow colours!"],
+  ["Where does a koala like to live?", "in gum trees", ["underwater", "in the desert sand", "in a burrow"], "🐨", 1,
+    "Koalas eat gum leaves and sleep in gum trees up to 20 hours a day!"],
+  ["Where does a fish live?", "in water", ["in a tree", "in the sky", "in the sand"], "🐟", 1,
+    "Fish breathe with gills, and gills only work in water."],
+  ["A camel is suited to living in the ...", "desert", ["ocean", "rainforest", "snow"], "🐪", 2,
+    "Camels store energy in their humps and can go days without water — perfect for deserts!"],
+  ["A platypus lives in and near ...", "rivers and creeks", ["deserts", "volcanoes", "clouds"], "🦆", 3,
+    "The platypus swims in Australian freshwater creeks and rivers, hunting with its bill!"],
+  ["Where does a wombat sleep?", "in a burrow", ["in a tree top", "on a lily pad", "in a shell"], "🐻", 2,
+    "Wombats use their strong claws to dig long underground burrows to sleep in."],
+  ["Which body part do you use to HEAR?", "ears", ["eyes", "nose", "feet"], "👂", 1,
+    "Ears catch sounds from the air — that's your sense of hearing!"],
+  ["Which body part do you use to SEE?", "eyes", ["ears", "hands", "knees"], "👀", 1,
+    "Eyes catch light so your brain can make pictures — that's your sense of sight!"],
+  ["Water becomes ice when it gets very ...", "cold", ["hot", "loud", "bright"], "🧊", 2,
+    "When water gets cold enough, it freezes from a liquid into solid ice."],
+  ["When water gets very hot it turns into ...", "steam", ["ice", "rock", "juice"], "♨️", 3,
+    "Boiling water turns into a gas called steam — watch it rise from a hot cup!"],
+  ["Melting chocolate changes it from solid to ...", "liquid", ["gas", "rock", "powder"], "🍫", 3,
+    "Heat melts solid chocolate into runny liquid chocolate. Cooling makes it solid again!"],
+  ["Which of these animals is nocturnal (awake at night)?", "owl", ["chicken", "butterfly", "bee"], "🦉", 3,
+    "Nocturnal animals sleep in the day and come out at night — owls have big eyes to see in the dark!"],
+  ["What do bees collect from flowers?", "nectar", ["water", "leaves", "dirt"], "🐝", 2,
+    "Bees drink sweet nectar from flowers and turn it into honey back at the hive!"],
+  ["Which grows from a seed?", "a plant", ["a rock", "a robot", "a cloud"], "🌱", 1,
+    "A seed sprouts roots down and a shoot up, then grows into a whole new plant!"]
+];
+
+/* ---------- SCIENCE Year 3 (heat, states of matter, day/night,
+   classifying living things) ---------- */
+const SCIENCE_BANK3 = [
+  ["Which of these gives off heat?", "the Sun", ["an ice cube", "a shadow", "the Moon"], "☀️", 1,
+    "The Sun is our biggest heat source — you can feel its warmth on your skin!"],
+  ["Rubbing your hands together makes them ...", "warmer", ["colder", "wetter", "invisible"], "🙌", 1,
+    "Rubbing makes friction, and friction makes heat. Try it right now!"],
+  ["Water is a ...", "liquid", ["solid", "gas", "rock"], "💧", 1,
+    "Water flows and takes the shape of its container — that's what liquids do."],
+  ["Ice is water as a ...", "solid", ["liquid", "gas", "cloud"], "🧊", 1,
+    "When water freezes it becomes solid ice — it holds its own shape."],
+  ["Steam is water as a ...", "gas", ["solid", "liquid", "metal"], "♨️", 1,
+    "When water boils it becomes a gas called steam (water vapour)."],
+  ["A solid always keeps its own ...", "shape", ["puddle", "container", "steam"], "🧱", 1,
+    "Solids hold their shape. Liquids and gases spread out to fill their container."],
+  ["How long does Earth take to spin around once?", "one day (24 hours)", ["one hour", "one week", "one year"], "🌏", 1,
+    "One full spin = one day and one night = 24 hours."],
+  ["Which of these is a liquid?", "milk", ["a brick", "a spoon", "a marble"], "🥛", 1,
+    "Milk pours and takes the shape of its cup — that's what liquids do!"],
+  ["Which of these would melt in the hot sun?", "an ice block", ["a rock", "a metal spoon", "a glass cup"], "🍧", 1,
+    "Heat from the sun melts frozen things — the ice block turns back into liquid."],
+  ["The Sun rises in the morning and sets in the ...", "evening", ["morning", "middle of the day", "classroom"], "🌇", 1,
+    "The Sun seems to rise and set because the Earth is slowly spinning."],
+  ["Earth travels around the Sun once every ...", "year", ["day", "week", "month"], "🌞", 2,
+    "One full trip around the Sun takes a year — 365 days!"],
+  ["Heat always moves from ...", "hot things to cold things", ["cold things to hot things", "small things to big things", "left to right"], "🔥", 2,
+    "Heat flows from hot to cold — that's why hot chocolate warms your cold hands."],
+  ["Which spoon gets hot fastest in soup?", "a metal spoon", ["a wooden spoon", "a plastic spoon", "they're all the same"], "🥄", 2,
+    "Metal conducts heat quickly. Wood and plastic are insulators — they block heat."],
+  ["Melting is when a solid turns into a ...", "liquid", ["gas", "rock", "shadow"], "🍦", 2,
+    "Heat melts solids into liquids — like ice cream on a hot day!"],
+  ["Animals WITH a backbone are called ...", "vertebrates", ["invertebrates", "minibeasts", "molluscs"], "🦴", 2,
+    "Vertebrates have a backbone — feel the bumps down the middle of your back!"],
+  ["Which animal is an invertebrate (no backbone)?", "a snail", ["a dog", "a bird", "a frog"], "🐌", 2,
+    "Snails, insects and worms have no backbone — they're invertebrates."],
+  ["Plants make their food mostly in their ...", "leaves", ["roots", "petals", "bark"], "🍃", 2,
+    "Leaves are food factories! They use sunlight, water and air to make food."],
+  ["Water freezes at ...", "0°C", ["100°C", "50°C", "10°C"], "🌡️", 3,
+    "At 0°C water turns to ice. That's why freezers are colder than that!"],
+  ["Water boils at ...", "100°C", ["0°C", "30°C", "1000°C"], "🌡️", 3,
+    "At 100°C water bubbles and turns to steam."],
+  ["The imaginary line Earth spins around is its ...", "axis", ["equator", "orbit", "crust"], "🌏", 3,
+    "Earth spins on its axis like a spinning top — that gives us day and night."],
+  ["Which of these is NOT a state of matter?", "shadow", ["solid", "liquid", "gas"], "👻", 3,
+    "Solid, liquid and gas are the three states of matter. A shadow is just blocked light!"],
+  ["Evaporation is when a liquid slowly turns into a ...", "gas", ["solid", "ice block", "stone"], "🌫️", 3,
+    "Puddles disappear on hot days because the water evaporates into the air."]
+];
+
+/* ---------- SCIENCE Year 4 (food chains, forces, erosion,
+   materials, life cycles) ---------- */
+const SCIENCE_BANK4 = [
+  ["In a food chain, plants are called ...", "producers", ["consumers", "predators", "decomposers"], "🌱", 1,
+    "Plants PRODUCE their own food from sunlight — that's why they start every food chain."],
+  ["Animals that eat ONLY plants are ...", "herbivores", ["carnivores", "omnivores", "predators"], "🐮", 1,
+    "Herbivores are plant-eaters, like cows, koalas and caterpillars."],
+  ["Animals that hunt other animals are ...", "predators", ["prey", "producers", "plants"], "🦅", 1,
+    "Predators hunt; the animals they catch are called prey."],
+  ["The animal being hunted is called the ...", "prey", ["predator", "producer", "pet"], "🐭", 1,
+    "In 'eagle hunts mouse', the eagle is the predator and the mouse is the prey."],
+  ["Where does the energy in every food chain start?", "the Sun", ["a lion", "the soil only", "rocks"], "☀️", 1,
+    "Sunlight feeds the plants, plants feed the animals — it all starts with the Sun!"],
+  ["Which force slows a bike when you brake?", "friction", ["gravity", "magnetism", "electricity"], "🚲", 1,
+    "The brakes rub on the wheel — that rubbing force is friction, and it slows you down."],
+  ["Grass → cow. In this food chain, the cow is the ...", "consumer", ["producer", "the Sun", "a plant"], "🐄", 1,
+    "The cow CONSUMES (eats) the grass. Plants produce, animals consume!"],
+  ["Which animal is a herbivore?", "a koala", ["a crocodile", "an eagle", "a dingo"], "🐨", 1,
+    "Koalas only eat gum leaves — pure plant-eaters, so they're herbivores."],
+  ["A food chain shows ...", "what eats what", ["where animals sleep", "how fast animals run", "animals in alphabetical order"], "🔗", 1,
+    "A food chain links living things by what they eat, starting with plants."],
+  ["Animals that eat plants AND animals are ...", "omnivores", ["herbivores", "carnivores", "producers"], "🐻", 2,
+    "Omnivores eat everything — like humans, pigs and emus!"],
+  ["Which surface is easiest to slide on?", "smooth ice", ["rough concrete", "grass", "sand"], "⛸️", 2,
+    "Smooth surfaces make less friction, so you slide much further!"],
+  ["The slow wearing away of rock by wind and water is ...", "erosion", ["eruption", "evaporation", "electricity"], "🏞️", 2,
+    "Over thousands of years, wind and water carve valleys and canyons — that's erosion."],
+  ["Gravity pulls everything towards ...", "the centre of the Earth", ["the Moon", "outer space", "the clouds"], "🍎", 2,
+    "Drop anything and it falls DOWN — gravity pulls it towards Earth's centre."],
+  ["Which material is a good insulator (keeps heat in)?", "wool", ["steel", "aluminium", "copper"], "🧣", 2,
+    "Wool traps warm air — that's why jumpers keep you toasty. Metals let heat escape fast!"],
+  ["A caterpillar's big body change is called ...", "metamorphosis", ["migration", "hibernation", "evaporation"], "🦋", 2,
+    "Metamorphosis means a complete change of body — caterpillar to butterfly!"],
+  ["'Endangered' means an animal ...", "has very few left in the wild", ["is very dangerous", "sleeps all winter", "lives underground"], "🐼", 2,
+    "Endangered animals need our help — protecting habitats keeps them safe."],
+  ["Which is a NON-contact force?", "magnetism", ["friction", "a push", "a kick"], "🧲", 3,
+    "Magnets pull without touching! Friction and pushes need things to touch."],
+  ["Materials that let electricity flow are called ...", "conductors", ["insulators", "producers", "consumers"], "⚡", 3,
+    "Metals like copper are conductors — that's why wires are made of them."],
+  ["Which is an electrical insulator?", "rubber", ["copper", "steel", "iron"], "🧤", 3,
+    "Rubber blocks electricity — that's why wires are wrapped in rubbery plastic."],
+  ["Grass → grasshopper → kookaburra. The kookaburra is ...", "the predator at the top", ["the producer", "the prey", "a plant"], "🐦", 3,
+    "Top of this food chain! It eats the grasshopper, which eats the grass."],
+  ["A seed grows into a seedling, then into ...", "an adult plant", ["a rock", "an egg", "a tadpole"], "🌱", 3,
+    "Seed → seedling → adult plant → flowers → new seeds. The cycle continues!"],
+  ["National parks help protect ...", "animal habitats", ["shopping centres", "car parks", "video games"], "🏞️", 3,
+    "National parks keep habitats safe so plants and animals can thrive."]
+];
+
+function genScience(level) {
+  const bank = save.year === 3 ? SCIENCE_BANK3 : save.year === 4 ? SCIENCE_BANK4 : SCIENCE_BANK;
+  const q = pick(bank.filter(x => x[4] <= level));
+  return withEx(mcq(q[0], q[1], q[2], q[3], "sc" + save.year + q[0]), q[5]);
+}
+
+/* ============================================================
+   HSIE — question bank (NSW Stage 1: history, geography,
+   First Nations culture, community, celebrations)
+   ============================================================ */
+const HSIE_BANK = [
+  // [question, correct, wrongs, emoji, level, explanation]
+  ["Who was born FIRST in your family tree?", "your grandparents", ["you", "your baby cousin", "your pet"], "👵", 1,
+    "Grandparents were born long before you — that's why they have so many stories about the past!"],
+  ["Which toy did children play with LONG ago?", "a wooden spinning top", ["an iPad", "a video game", "a robot dog"], "🪀", 1,
+    "Long ago there were no screens! Children played with wooden and hand-made toys."],
+  ["What did people use to listen to music long ago?", "a record player", ["a smartphone", "wireless earbuds", "a smart speaker"], "📻", 2,
+    "Records are big black discs that spin around — that's how music was played before phones!"],
+  ["Before cars, how did many people travel?", "by horse and cart", ["by rocket", "by skateboard", "by aeroplane"], "🐴", 2,
+    "Before cars were invented, horses pulled carts and carriages to move people and goods."],
+  ["Before electric lights, people lit their homes with ...", "candles and oil lamps", ["torches on phones", "glow sticks", "TV screens"], "🕯️", 2,
+    "There was no electricity long ago — people used candles and oil lamps after dark."],
+  ["What did school children write on long ago?", "a slate with chalk", ["a laptop", "a tablet", "a whiteboard"], "✍️", 2,
+    "Long ago, each child had a small blackboard called a slate and wrote on it with chalk."],
+  ["Who helps sick people get better?", "doctors and nurses", ["astronauts", "chefs", "singers"], "🩺", 1,
+    "Doctors and nurses are community helpers who look after our health."],
+  ["Who puts out fires and keeps us safe?", "firefighters", ["dentists", "farmers", "painters"], "🚒", 1,
+    "Firefighters are brave community helpers who put out fires and rescue people."],
+  ["Who delivers letters and parcels to our homes?", "the postie", ["a pilot", "a vet", "a builder"], "📬", 1,
+    "The postie (postal worker) delivers mail to letterboxes — sometimes on a little motorbike!"],
+  ["Who helps us learn at school?", "teachers", ["lifeguards", "plumbers", "actors"], "🍎", 1,
+    "Teachers help us learn to read, write, count and lots more every day."],
+  ["What is a map?", "a drawing that shows where places are", ["a type of sandwich", "a bedtime story", "a kind of dance"], "🗺️", 1,
+    "A map is a special drawing seen from above that helps us find places."],
+  ["What is a globe?", "a round model of the Earth", ["a square photo", "a flat map", "a big balloon"], "🌏", 2,
+    "A globe is shaped like the Earth — round! You can spin it to see every country."],
+  ["On most maps, which direction is at the TOP?", "north", ["south", "east", "west"], "🧭", 2,
+    "Maps almost always put north at the top — a compass helps you find it in real life."],
+  ["Which direction is OPPOSITE north?", "south", ["east", "west", "up"], "🧭", 2,
+    "The four compass directions are north, south, east and west — north and south are opposites."],
+  ["Which is a NEED (something we must have)?", "clean water", ["a toy robot", "lollies", "a TV"], "💧", 1,
+    "Needs are things we can't live without: food, water, shelter and clothes. Toys are wants!"],
+  ["Which is a WANT (nice to have, but not needed)?", "an ice cream", ["water", "food", "a home"], "🍦", 1,
+    "Wants are fun extras. We'd love ice cream, but we don't need it to live!"],
+  ["Which country do we live in?", "Australia", ["Antarctica", "Austria", "Atlantis"], "🇦🇺", 1,
+    "We live in Australia — the world's biggest island and smallest continent!"],
+  ["What is the capital city of Australia?", "Canberra", ["Sydney", "Melbourne", "Brisbane"], "🏛️", 2,
+    "Lots of people guess Sydney, but Canberra is the capital — it's where Parliament meets!"],
+  ["The first people of Australia are ...", "Aboriginal and Torres Strait Islander peoples", ["astronauts", "the Vikings", "pirates"], "🎨", 2,
+    "Aboriginal and Torres Strait Islander peoples have lived in Australia for more than 60,000 years!"],
+  ["What does the yellow circle on the Aboriginal flag stand for?", "the Sun", ["a ball", "the Moon", "a coin"], "🟡", 2,
+    "On the Aboriginal flag: black is for the people, red for the earth, and the yellow circle is the Sun."],
+  ["On ANZAC Day we remember ...", "soldiers who served our country", ["famous singers", "cartoon characters", "football players"], "🌺", 2,
+    "On 25 April, ANZAC Day, we remember the brave men and women who served in wars."],
+  ["What do farmers grow to make bread?", "wheat", ["chocolate", "spaghetti", "lemonade"], "🌾", 2,
+    "Bread starts as wheat growing on farms — it's ground into flour, then baked into bread!"],
+  ["A Dreaming story is ...", "a First Nations story about how the land was made", ["a story about robots", "a movie about space", "a shopping list"], "✨", 3,
+    "Dreaming stories are special Aboriginal stories that explain how the land, animals and stars came to be."],
+  ["How many states does Australia have?", "6", ["2", "10", "50"], "🗺️", 3,
+    "Australia has 6 states — NSW, Victoria, Queensland, WA, SA and Tasmania — plus 2 territories."],
+  ["Which is Australia's biggest city?", "Sydney", ["Canberra", "Perth", "Hobart"], "🌉", 3,
+    "Sydney is our biggest city, famous for its Harbour Bridge and Opera House!"],
+  ["Uluru, in the middle of Australia, is a giant ...", "rock", ["tree", "lake", "sandcastle"], "🏜️", 3,
+    "Uluru is a huge red rock, sacred to the Anangu people. It glows red at sunset!"],
+  ["The Great Barrier Reef is off the coast of ...", "Queensland", ["Tasmania", "Canberra", "Perth"], "🐠", 3,
+    "The Great Barrier Reef, near Queensland, is the world's biggest coral reef — you can see it from space!"],
+  ["How many continents are there in the world?", "7", ["3", "12", "100"], "🌍", 3,
+    "The 7 continents: Asia, Africa, North America, South America, Antarctica, Europe and Australia!"],
+  ["Which country is Australia's neighbour across the Tasman Sea?", "New Zealand", ["Canada", "Egypt", "Brazil"], "🥝", 3,
+    "New Zealand is our neighbour across the Tasman Sea — home of kiwis and All Blacks!"],
+  ["The Torres Strait Islands are between Australia and ...", "Papua New Guinea", ["New Zealand", "Antarctica", "Fiji"], "🏝️", 3,
+    "The Torres Strait Islands sit in the sea between the tip of Queensland and Papua New Guinea."],
+  ["Which two animals are on Australia's coat of arms?", "kangaroo and emu", ["koala and wombat", "shark and crocodile", "dingo and possum"], "🦘", 3,
+    "The kangaroo and emu were chosen because they can't easily walk backwards — Australia moves forward!"],
+  ["What colours are on the Australian flag?", "red, white and blue", ["green and gold", "black and yellow", "pink and purple"], "🇦🇺", 2,
+    "The Australian flag is red, white and blue, with the Union Jack and stars including the Southern Cross."],
+  ["What is a drought?", "a long time with very little rain", ["a big party", "a type of bread", "a rainstorm"], "☀️", 3,
+    "In a drought it doesn't rain for a very long time — rivers shrink and farmers' crops get thirsty."],
+  ["People who move from another country to live here are called ...", "migrants", ["tourists", "astronauts", "pirates"], "🧳", 3,
+    "Migrants move to a new country to live. Many Australian families came here as migrants!"],
+  ["Where does Australia's national Parliament meet?", "Canberra", ["Sydney", "Uluru", "the beach"], "🏛️", 3,
+    "Parliament House in Canberra is where laws for all of Australia are made."],
+  ["What do we call the place where a family lives?", "a home", ["a shop", "a museum", "a stadium"], "🏠", 1,
+    "A home is where a family lives — it can be a house, a flat, a farm, anywhere!"],
+  ["Which of these is a way to learn about the past?", "looking at old photos", ["guessing", "watching cartoons", "playing tag"], "📷", 1,
+    "Old photos, letters and objects are clues from the past — like being a history detective!"],
+  ["A place with lots of shops, offices and busy roads is a ...", "city", ["farm", "beach", "forest"], "🏙️", 1,
+    "Cities are busy places where many people live and work close together."],
+  ["A place with paddocks, crops and animals is a ...", "farm", ["city", "airport", "cinema"], "🚜", 1,
+    "Farms are in the country, where farmers grow food and raise animals for everyone."],
+  ["Recycling means ...", "using things again instead of throwing them away", ["buying more toys", "burying rubbish anywhere", "leaving lights on"], "♻️", 2,
+    "Recycling turns old paper, glass and plastic into new things — it helps look after our planet!"]
+];
+
+/* ---------- HSIE Year 3 (states & capitals, mapping,
+   celebrations, First Nations) ---------- */
+const HSIE_BANK3 = [
+  ["What is the capital of New South Wales?", "Sydney", ["Melbourne", "Canberra", "Brisbane"], "🌉", 1,
+    "Sydney is NSW's capital — home of the Opera House and Harbour Bridge."],
+  ["What is the capital of Victoria?", "Melbourne", ["Sydney", "Hobart", "Perth"], "🏙️", 1,
+    "Melbourne is Victoria's capital, famous for trams and sport."],
+  ["What is the capital of Queensland?", "Brisbane", ["Cairns", "Gold Coast", "Darwin"], "🌴", 1,
+    "Brisbane is Queensland's sunny capital on the Brisbane River."],
+  ["A map's key (legend) tells you ...", "what the symbols mean", ["the price of the map", "who drew it", "tomorrow's weather"], "🔑", 1,
+    "The key unlocks the map! It explains every symbol — like ⛺ for campgrounds."],
+  ["How many main points does a compass have?", "4 (N, S, E, W)", ["3", "6", "12"], "🧭", 1,
+    "North, South, East, West. Remember: Never Eat Soggy Weetbix!"],
+  ["Australia is in which hemisphere?", "the Southern Hemisphere", ["the Northern Hemisphere", "the Eastern Kingdom", "the Western Empire"], "🌏", 1,
+    "We're below the equator, in the Southern Hemisphere — that's why our seasons are flipped!"],
+  ["What is the capital of Australia?", "Canberra", ["Sydney", "Melbourne", "Perth"], "🏛️", 1,
+    "Canberra was specially built to be the capital — halfway between Sydney and Melbourne!"],
+  ["On a map, water is usually shown in which colour?", "blue", ["red", "black", "orange"], "💧", 1,
+    "Blue for water, green for parks and forests — map colours help you read at a glance."],
+  ["The letter N on a compass stands for ...", "north", ["nothing", "near", "new"], "🧭", 1,
+    "N = North, S = South, E = East, W = West."],
+  ["Which of these is a state of Australia?", "Queensland", ["Canberra", "Auckland", "Fiji"], "🌴", 1,
+    "Queensland is a state. Canberra is a city, and Auckland and Fiji aren't in Australia at all!"],
+  ["What is the capital of Western Australia?", "Perth", ["Adelaide", "Broome", "Darwin"], "🌅", 2,
+    "Perth is WA's capital — one of the most remote big cities in the world!"],
+  ["What is the capital of South Australia?", "Adelaide", ["Perth", "Alice Springs", "Melbourne"], "🍇", 2,
+    "Adelaide is SA's capital, known as the City of Churches."],
+  ["What is the capital of Tasmania?", "Hobart", ["Launceston", "Sydney", "Adelaide"], "⛰️", 2,
+    "Hobart sits under beautiful kunanyi / Mount Wellington."],
+  ["Which is Australia's LARGEST state?", "Western Australia", ["Tasmania", "Victoria", "New South Wales"], "🗺️", 2,
+    "WA covers about a third of the whole country — it's enormous!"],
+  ["The imaginary line around Earth's middle is the ...", "equator", ["axis", "border", "horizon"], "🌐", 2,
+    "The equator splits Earth into the Northern and Southern Hemispheres."],
+  ["NAIDOC Week celebrates ...", "Aboriginal and Torres Strait Islander cultures", ["the school holidays", "new movies", "football finals"], "🎨", 2,
+    "NAIDOC Week celebrates the history, culture and achievements of First Nations peoples."],
+  ["For Aboriginal peoples, 'Country' means ...", "the land they belong to and care for", ["only the countryside", "another word for farm", "a foreign nation"], "🪃", 2,
+    "Country is more than land — it's family, stories, and spirit, cared for over thousands of years."],
+  ["Australia's two mainland territories are ...", "the NT and the ACT", ["NSW and Victoria", "Tasmania and SA", "Queensland and WA"], "🏛️", 3,
+    "The Northern Territory and the Australian Capital Territory — territories, not states!"],
+  ["Diwali is known as the festival of ...", "lights", ["snow", "boats", "kites"], "🪔", 3,
+    "Diwali, the festival of lights, is celebrated by Hindu families with lamps and fireworks."],
+  ["Which festival is celebrated with red envelopes and dragon dances?", "Lunar New Year", ["Easter", "Halloween", "ANZAC Day"], "🧧", 3,
+    "At Lunar New Year, children receive lucky red envelopes and dragons dance in the street!"],
+  ["Australia's smallest state is ...", "Tasmania", ["Victoria", "South Australia", "Queensland"], "🏝️", 3,
+    "Little Tasmania is the smallest state — but it packs in mountains, forests and devils!"],
+  ["What stretch of water separates Tasmania from the mainland?", "Bass Strait", ["Torres Strait", "the Coral Sea", "the Murray River"], "🌊", 3,
+    "Bass Strait lies between Victoria and Tasmania — a famously bumpy boat ride!"]
+];
+
+/* ---------- HSIE Year 4 (First Fleet, explorers, government,
+   natural vs built features) ---------- */
+const HSIE_BANK4 = [
+  ["A mountain is a ___ feature.", "natural", ["built", "digital", "imaginary"], "⛰️", 1,
+    "Natural features — mountains, rivers, beaches — were made by nature, not people."],
+  ["A bridge is a ___ feature.", "built (human-made)", ["natural", "invisible", "accidental"], "🌉", 1,
+    "People build bridges, roads and buildings — they're built (human-made) features."],
+  ["Who leads Australia's federal government?", "the Prime Minister", ["the school principal", "the head lifeguard", "the team captain"], "🏛️", 1,
+    "The Prime Minister leads the federal government in Canberra."],
+  ["Aboriginal peoples have lived in Australia for more than ...", "60,000 years", ["100 years", "500 years", "2,000 years"], "🪃", 1,
+    "First Nations peoples have the oldest continuing cultures on Earth — over 60,000 years!"],
+  ["A river is a ___ feature.", "natural", ["built", "imaginary", "digital"], "🏞️", 1,
+    "Rivers, beaches and forests are natural — nature made them, not people."],
+  ["A road is a ___ feature.", "built (human-made)", ["natural", "invisible", "magical"], "🛣️", 1,
+    "Roads, bridges and buildings are built features — made by people."],
+  ["Who looks after local parks, bins and libraries?", "the local council", ["the King", "astronauts", "the army"], "🗑️", 1,
+    "Local councils care for the little things close to home — parks, bins, pools and libraries."],
+  ["Which of these is a BUILT feature?", "a lighthouse", ["a waterfall", "a cave", "a sand dune"], "🗼", 1,
+    "People built the lighthouse. Waterfalls, caves and dunes were made by nature."],
+  ["Which of these is a NATURAL feature?", "a waterfall", ["a highway", "a skyscraper", "a stadium"], "🌊", 1,
+    "Nature made the waterfall — highways, skyscrapers and stadiums are all human-made."],
+  ["The leader of a state government is called the ...", "Premier", ["Prime Minister", "Principal", "Captain"], "🎗️", 1,
+    "Each state has a Premier. The whole country has a Prime Minister — easy to mix up!"],
+  ["In what year did the First Fleet arrive?", "1788", ["2000", "1888", "1500"], "⛵", 2,
+    "The First Fleet's 11 ships arrived at Sydney Cove in January 1788."],
+  ["The First Fleet sailed to Australia from ...", "Britain", ["Brazil", "China", "Canada"], "🇬🇧", 2,
+    "The ships sailed all the way from Britain — a voyage of over 8 months!"],
+  ["Who mapped Australia's east coast in 1770?", "James Cook", ["Ned Kelly", "Don Bradman", "Banjo Paterson"], "🧭", 2,
+    "Captain James Cook charted the east coast in his ship, the Endeavour."],
+  ["Many people on the First Fleet were ___ sent as punishment.", "convicts", ["kings", "tourists", "astronauts"], "⚓", 2,
+    "Convicts were people found guilty of crimes in Britain and transported to Australia."],
+  ["The first governor of New South Wales was ...", "Arthur Phillip", ["James Cook", "Matthew Flinders", "Abel Tasman"], "⚓", 2,
+    "Captain Arthur Phillip led the First Fleet and became the colony's first governor."],
+  ["Australia's longest river is the ...", "Murray", ["Nile", "Amazon", "Yarra"], "🏞️", 2,
+    "The mighty Murray winds more than 2,500 km through south-eastern Australia."],
+  ["The three levels of Australian government are ...", "local, state and federal", ["small, medium and large", "school, home and work", "north, south and east"], "🏛️", 3,
+    "Local councils fix parks and bins, states run schools and hospitals, federal runs the country."],
+  ["Who first sailed all the way around Australia, proving it was one landmass?", "Matthew Flinders", ["James Cook", "Abel Tasman", "Arthur Phillip"], "⛵", 3,
+    "Matthew Flinders circumnavigated Australia (1801–1803) — his cat Trim came too!"],
+  ["Abel Tasman gave his name to which island state?", "Tasmania", ["Victoria", "Queensland", "the NT"], "🏝️", 3,
+    "Dutch explorer Abel Tasman reached the island in 1642 — it was later named Tasmania."],
+  ["The Great Dividing Range is a long chain of ...", "mountains", ["rivers", "deserts", "cities"], "⛰️", 3,
+    "It runs down Australia's east coast — the third-longest mountain range in the world!"],
+  ["Colonisation was hardest for ...", "Aboriginal and Torres Strait Islander peoples", ["the ship captains", "the British king", "the farm animals"], "💔", 3,
+    "When the British arrived, First Nations peoples lost land and lives — it changed their world forever."],
+  ["Laws for the whole of Australia are made in ...", "Federal Parliament in Canberra", ["the local swimming pool", "Sydney Opera House", "each school hall"], "🏛️", 3,
+    "Federal Parliament in Canberra makes the laws that apply to every Australian."]
+];
+
+function genHSIE(level) {
+  const bank = save.year === 3 ? HSIE_BANK3 : save.year === 4 ? HSIE_BANK4 : HSIE_BANK;
+  const q = pick(bank.filter(x => x[4] <= level));
+  return withEx(mcq(q[0], q[1], q[2], q[3], "hs" + save.year + q[0]), q[5]);
+}
+
+/* ============================================================
+   WRITING — sentence building, fixing & free writing (Year 2)
+   ============================================================ */
+const UNSCRAMBLE_1 = [ // short sentences (level 1)
+  "The dog barks loudly.", "I like red apples.", "The rocket flies high.",
+  "Mum made a yummy cake.", "The frog jumps far.", "We went to the beach.",
+  "My cat sleeps all day.", "The stars shine at night."
+];
+const UNSCRAMBLE_2 = [ // longer sentences (level 2)
+  "The little koala sleeps in the tree.", "My friend plays soccer after school.",
+  "A shiny robot walked into town.", "The kangaroo jumped over the fence.",
+  "We saw many stars last night.", "Dad cooked sausages on the barbecue.",
+  "The spaceship landed on the moon.", "A busy bee buzzed around the garden."
+];
+const FIXES = [ // [broken sentence, fixed sentence, hint]
+  ["the cat sat on the mat", "The cat sat on the mat.", "Start with a capital letter and end with a full stop"],
+  ["i like ice cream", "I like ice cream.", "The word 'I' is ALWAYS a capital, and don't forget the full stop"],
+  ["we live in australia", "We live in Australia.", "Country names like Australia get a capital letter"],
+  ["my dog is called rex", "My dog is called Rex.", "Names like Rex get a capital letter"],
+  ["where is my hat", "Where is my hat?", "Questions end with a question mark"],
+  ["what a great goal", "What a great goal!", "Exciting sentences end with an exclamation mark"],
+  ["rayah loves reading books", "Rayah loves reading books.", "Names like Rayah get a capital letter"],
+  ["can we go to the park", "Can we go to the park?", "Questions end with a question mark"],
+  ["on monday we play sport", "On Monday we play sport.", "Days of the week like Monday get capitals"],
+  ["the koala ate gum leaves", "The koala ate gum leaves.", "Start with a capital letter and end with a full stop"]
+];
+const CHALLENGES = [ // [prompt, required word]
+  ["Write a sentence about a koala.\nUse the word \"fluffy\".", "fluffy"],
+  ["Write a sentence about space.\nUse the word \"rocket\".", "rocket"],
+  ["Write a sentence about your family.\nUse the word \"love\".", "love"],
+  ["Write a sentence about the beach.\nUse the word \"waves\".", "waves"],
+  ["Write a sentence about a robot.\nUse the word \"shiny\".", "shiny"],
+  ["Write a sentence about your favourite animal.\nUse the word \"because\".", "because"],
+  ["Write a sentence about a rainy day.\nUse the word \"splash\".", "splash"],
+  ["Write a sentence about school.\nUse the word \"friend\".", "friend"]
+];
+
+/* Year 3 writing material */
+const UNSCRAMBLE_3 = [
+  "We stayed inside because it was raining hard.", "The hungry possum climbed quickly up the tree.",
+  "My little brother lost his hat at the park.", "The children cheered loudly when the team scored.",
+  "Grandma baked a delicious chocolate cake for my birthday.", "The brave firefighter climbed the tall ladder."
+];
+const FIXES_3 = [
+  ["i bought apples pears and grapes", "I bought apples, pears and grapes.", "Use commas between things in a list"],
+  ["dont forget your hat", "Don't forget your hat.", "The contraction don't needs an apostrophe"],
+  ["we visited sydney in january", "We visited Sydney in January.", "Cities and months get capital letters"],
+  ["my friends name is jack", "My friend's name is Jack.", "Use an apostrophe to show belonging, and a capital for the name"],
+  ["cant we play outside", "Can't we play outside?", "Contractions need an apostrophe, and questions end with ?"],
+  ["she packed shoes socks and a towel", "She packed shoes, socks and a towel.", "Use commas between things in a list"]
+];
+const CHALLENGES_3 = [ // [prompt, required word, min words]
+  ["Write a sentence about a storm.\nUse the word \"because\".", "because", 7],
+  ["Write a sentence about your best friend.\nUse the word \"when\".", "when", 7],
+  ["Write a sentence about an animal.\nUse the word \"suddenly\".", "suddenly", 7],
+  ["Write a sentence about school.\nUse the word \"but\".", "but", 7],
+  ["Write a sentence about the ocean.\nUse the word \"sparkling\".", "sparkling", 7]
+];
+/* Year 4 writing material */
+const UNSCRAMBLE_4 = [
+  "The curious platypus swam silently through the cool dark river.",
+  "After lunch the students quietly finished their science projects.",
+  "A huge storm rolled across the mountains during the night.",
+  "The ancient castle stood proudly on the windy hill.",
+  "My best friend and I built an amazing sandcastle."
+];
+const FIXES_4 = [
+  ["its going to rain today", "It's going to rain today.", "It's = it is, and sentences start with a capital"],
+  ["the dogs tail wagged happily", "The dog's tail wagged happily.", "An apostrophe shows the tail belongs to the dog"],
+  ["we didnt see the whales at the beach", "We didn't see the whales at the beach.", "Didn't needs an apostrophe for the missing o"],
+  ["sarah and i went to the movies", "Sarah and I went to the movies.", "Names and the word I always get capitals"],
+  ["the childrens playground was busy", "The children's playground was busy.", "An apostrophe before the s shows it belongs to the children"],
+  ["whos coming to the party", "Who's coming to the party?", "Who's = who is, and questions end with ?"]
+];
+const CHALLENGES_4 = [
+  ["Write a sentence about a mysterious forest.\nUse the word \"whispered\".", "whispered", 9],
+  ["Write a simile sentence about speed.\nUse the word \"as\".", "as", 9],
+  ["Write a sentence about a storm at sea.\nUse the word \"crashed\".", "crashed", 9],
+  ["Write a sentence about an explorer.\nUse the word \"discovered\".", "discovered", 9],
+  ["Write a sentence about night time.\nUse the word \"silently\".", "silently", 9]
+];
+
+const writingTypes = { 1: ["un1"], 2: ["un2", "fix"], 3: ["fix", "challenge"] };
+const WRITING_SETS = {
+  2: { unA: UNSCRAMBLE_1, unB: UNSCRAMBLE_2, fixes: FIXES, chals: CHALLENGES.map(c => [c[0], c[1], 5]) },
+  3: { unA: UNSCRAMBLE_3, unB: UNSCRAMBLE_3, fixes: FIXES_3, chals: CHALLENGES_3 },
+  4: { unA: UNSCRAMBLE_4, unB: UNSCRAMBLE_4, fixes: FIXES_4, chals: CHALLENGES_4 }
+};
+
+function genWriting(level) {
+  const set = WRITING_SETS[save.year];
+  const t = pick(writingTypes[level]);
+  if (t === "un1" || t === "un2") {
+    const target = pick(t === "un1" ? set.unA : set.unB);
+    return { wtype: "unscramble", text: "Tap the words in order to build the sentence!", target,
+      answer: target, emoji: "🧱", key: "un" + target,
+      explain: `Word order matters! The sentence reads: "${target}"` };
+  }
+  if (t === "fix") {
+    const f = pick(set.fixes);
+    return { wtype: "fix", text: `Fix this sentence — type it correctly:\n"${f[0]}"`, target: f[1],
+      answer: f[1], hint: f[2], emoji: "🔧", key: "fx" + f[1],
+      explain: `${f[2]}. The fixed sentence is: "${f[1]}"` };
+  }
+  const c = pick(set.chals);
+  return { wtype: "challenge", text: c[0], word: c[1], minWords: c[2], answer: "", emoji: "✍️", key: "ch" + c[1],
+    explain: `A super sentence has a capital letter, an end mark, ${c[2]}+ words AND your special word. Just like a real author!` };
+}
+
+/* ============================================================
+   FINANCE — money smarts for kids (AU coins & notes, saving,
+   spending, earning) — concepts + generated money sums
+   ============================================================ */
+const FINANCE_BANK = [
+  // [question, correct, wrongs, emoji, level, explanation]
+  ["Where is a good place to keep the coins you are saving?", "a money box", ["in the sandpit", "under a pillow at the park", "in the bin"], "🐷", 1,
+    "A money box (or piggy bank) keeps your coins safe until you're ready to use them!"],
+  ["How do most grown-ups get money?", "by working at a job", ["by finding it on the street", "by wishing for it", "from a money tree"], "👷", 1,
+    "People earn money by working — teachers, doctors, builders and shopkeepers all earn their pay."],
+  ["What does SAVING money mean?", "keeping it to use later", ["spending it all today", "throwing it away", "hiding it forever"], "🐖", 1,
+    "Saving means keeping your money safe now so you can buy something bigger later!"],
+  ["You really want a toy but don't have enough money. What's the smart thing to do?", "save up until you have enough", ["grab it anyway", "cry until someone buys it", "give up on it forever"], "🧸", 1,
+    "Smart savers wait and save! Adding a little bit each week gets you there."],
+  ["Which Australian coins are gold coloured?", "$1 and $2", ["5c and 10c", "20c and 50c", "all of them"], "🪙", 1,
+    "The $1 and $2 coins are gold coloured. The 5c, 10c, 20c and 50c coins are silver."],
+  ["What is money used for?", "buying things we need and want", ["only for decorating", "feeding to ducks", "making paper planes"], "💵", 1,
+    "We swap money for things we need (like food) and things we want (like toys)."],
+  ["What colour is the Australian $5 note?", "pink", ["blue", "green", "red"], "💵", 2,
+    "The $5 note is pink! $10 is blue, $20 is red, $50 is yellow and $100 is green."],
+  ["A bank is a safe place to ...", "keep your money", ["park your bike", "have a nap", "play games"], "🏦", 2,
+    "Banks look after people's money and keep it safe until they need it."],
+  ["What does a price tag tell you?", "how much something costs", ["how old it is", "who made it", "if it's yummy"], "🏷️", 2,
+    "The price tag shows exactly how much money you need to buy that thing."],
+  ["Two shops sell the SAME toy. Shop A: $8. Shop B: $6. Which is the better buy?", "Shop B", ["Shop A", "both the same", "neither shop"], "🛒", 2,
+    "Same toy, lower price! Shop B saves you $2 — smart shoppers compare prices first."],
+  ["What does SPENDING money mean?", "using it to buy things", ["saving it", "counting it", "folding it"], "🛍️", 2,
+    "Spending is when you swap your money for something at the shops."],
+  ["If you put coins in your money box every week, your savings will ...", "grow bigger", ["disappear", "shrink", "turn into buttons"], "📈", 2,
+    "Every coin you add makes your savings grow. Little and often adds up to a lot!"],
+  ["Which should a family pay for FIRST?", "things they need, like food", ["lollies", "stickers", "a hundredth toy car"], "🍎", 2,
+    "Needs come first! Food, clothes and a home come before the fun extras (wants)."],
+  ["What is a budget?", "a plan for spending and saving money", ["a type of bird", "a heavy backpack", "a maths test"], "📋", 3,
+    "A budget is a plan: how much to save and how much to spend. Even kids can make one!"],
+  ["What is a donation?", "giving money to help others", ["a type of doughnut", "borrowing money", "a bank machine"], "❤️", 3,
+    "A donation is money you give to help people, animals or nature — kindness counts!"],
+  ["What does 'ON SALE' mean?", "it costs less than usual", ["it's for sailing", "it costs more", "it's brand new"], "🏷️", 3,
+    "On sale means the price has dropped — the same thing for less money!"],
+  ["What does an ATM do?", "lets people take out their own money", ["makes free money for everyone", "tells jokes", "washes cars"], "🏧", 3,
+    "An ATM only gives people money they already have saved in the bank — it's not free money!"],
+  ["Why do people save money?", "to buy bigger things later", ["because coins are pretty", "to make wallets heavy", "banks make them"], "🎯", 3,
+    "Saving a little at a time lets you afford big things later — like a bike or a holiday!"],
+  ["Trading your toy for a friend's book is called ...", "a swap", ["a donation", "a sale", "a budget"], "🔁", 3,
+    "A swap (or trade) means both people give something and get something — no money needed!"]
+];
+
+const financeTypes = {
+  1: ["coinid", "count2", "concept", "concept"],
+  2: ["count3", "change1", "savedays", "concept"],
+  3: ["change5", "goal", "earn", "howmany", "concept"]
+};
+const HOWMANY = [ // [small coin, makes, how many]
+  ["10c", "$1", 10], ["20c", "$1", 5], ["50c", "$1", 2],
+  ["5c", "20c", 4], ["50c", "$2", 4], ["$1", "$5", 5], ["$2", "$10", 5]
+];
+const BUY_ITEMS = ["lolly", "sticker", "pencil", "bouncy ball", "toy dinosaur", "hair clip"];
+const dollarOpts = (correct, max) => {
+  const opts = new Set([correct]);
+  for (const d of shuffle([1, -1, 2, -2, 3, -3])) {
+    if (opts.size >= 4) break;
+    const v = correct + d;
+    if (v > 0 && v <= (max || 99)) opts.add(v);
+  }
+  let f = correct + 4;
+  while (opts.size < 4) { opts.add(f); f++; }
+  return shuffle([...opts]).map(v => "$" + v);
+};
+
+/* ---------- FINANCE Year 3 & 4 concept banks ---------- */
+const FINANCE_BANK3 = [
+  ["What does a receipt show?", "what you bought and how much you paid", ["the shop's secrets", "tomorrow's weather", "your homework"], "🧾", 1,
+    "A receipt lists what you bought and what you paid — great for checking your change!"],
+  ["When you pay with a bank card, the money comes from ...", "your bank account", ["the shop's till", "the government", "nowhere — it's free"], "💳", 1,
+    "Cards aren't magic — they take real money straight out of your bank account."],
+  ["What is interest from a bank?", "extra money the bank adds to your savings", ["a fee for walking in", "a type of coin", "money you lose"], "🏦", 2,
+    "Banks pay you a little extra, called interest, for keeping your savings with them. Your money grows!"],
+  ["What does advertising try to do?", "make you want to buy things", ["teach you spelling", "make you sleepy", "fix your bike"], "📺", 2,
+    "Ads make things look amazing so you'll buy them. Smart shoppers stop and think first!"],
+  ["What's the best FIRST step before buying something big?", "compare prices at different shops", ["buy it straight away", "ask a stranger", "flip a coin"], "🔍", 2,
+    "Comparing prices can save you money — the same thing often costs less somewhere else."],
+  ["If you lend your friend $2, what should happen?", "they pay you back", ["you forget about it", "they keep it forever", "you owe them $2 more"], "🤝", 3,
+    "Lending means the money comes back. If you borrow, YOU must pay it back!"],
+  ["You have $10 and must choose between two $10 toys. Giving up the other one is called ...", "a trade-off", ["a bargain", "a refund", "a receipt"], "⚖️", 3,
+    "Money can only be spent once! Choosing one thing means giving up another — that's a trade-off."],
+  ["What is a refund?", "getting your money back", ["a type of tax", "extra spending", "a shop's name"], "↩️", 3,
+    "If something is broken or wrong, the shop can give your money back — that's a refund."]
+];
+const FINANCE_BANK4 = [
+  ["In a budget, money coming IN is called ...", "income", ["expenses", "interest", "change"], "📥", 1,
+    "Income is money in (pocket money, jobs). Expenses are money out (things you buy)."],
+  ["In a budget, money you SPEND is called ...", "expenses", ["income", "savings", "wages"], "📤", 1,
+    "Expenses are what you spend. If expenses grow bigger than income, savings shrink!"],
+  ["Should you ever share your bank card PIN?", "no — keep it secret", ["yes, with everyone", "only with strangers", "post it online"], "🔒", 1,
+    "Your PIN is like a key to your money — keep it secret, even from friends."],
+  ["What does tax money help pay for?", "schools, roads and hospitals", ["everyone's birthday presents", "the Prime Minister's lunch", "secret treasure"], "🏥", 2,
+    "Everyone chips in tax so we can all share schools, roads, parks and hospitals."],
+  ["An online ad says 'FREE PRIZE! Just enter your bank details!' What should you do?", "tell a trusted adult — it could be a scam", ["enter the details quickly", "share it with friends", "reply with your address"], "⚠️", 2,
+    "'Free' offers that ask for bank details are usually scams. Always check with a trusted adult!"],
+  ["What's the smart order for pocket money?", "save some first, then spend", ["spend it all instantly", "hide it and forget it", "give it all away"], "🐷", 2,
+    "Pay yourself first! Saving a bit before spending is how savings grow."],
+  ["Saving the same amount every week is called ...", "a savings plan", ["a tax", "an expense", "a loan"], "📅", 3,
+    "Saving regularly is a savings plan — the secret of every good saver!"],
+  ["What is a loan?", "money you borrow and must pay back", ["a gift", "free money", "a type of coin"], "🏦", 3,
+    "A loan is borrowed money — it must be paid back, often with a little extra (interest)."]
+];
+
+const financeTypes3 = {
+  1: ["count3", "change5", "concept"],
+  2: ["change10f", "savewk", "bestvalue"],
+  3: ["goal", "earn", "concept"]
+};
+const financeTypes4 = {
+  1: ["change20", "earn", "concept"],
+  2: ["discount", "unitprice", "budget"],
+  3: ["saveweeks", "concept", "discount"]
+};
+
+function genFinance(level) {
+  const types = save.year === 3 ? financeTypes3 : save.year === 4 ? financeTypes4 : financeTypes;
+  const t = pick(types[level]);
+  switch (t) {
+    case "concept": {
+      const bank = save.year === 3 ? FINANCE_BANK3 : save.year === 4 ? FINANCE_BANK4 : FINANCE_BANK;
+      const q = pick(bank.filter(x => x[4] <= level));
+      return withEx(mcq(q[0], q[1], q[2], q[3], "fc" + save.year + q[0]), q[5]);
+    }
+    case "change10f": {
+      const p = rand(9) + 1;
+      return withEx(mcq(`A game costs $${p}. You pay with $10.\nHow much change?`, "$" + (10 - p),
+        dollarOpts(10 - p, 10).filter(o => o !== "$" + (10 - p)), "🧾", "f3c" + p),
+        `Count up from ${p} to 10: that's $${10 - p} change.`);
+    }
+    case "change20": {
+      const p = rand(15) + 3;
+      return withEx(mcq(`A book costs $${p}. You pay with $20.\nHow much change?`, "$" + (20 - p),
+        dollarOpts(20 - p, 20).filter(o => o !== "$" + (20 - p)), "🧾", "f4c" + p),
+        `$20 − $${p} = $${20 - p}. Count up from ${p} to 20 to check!`);
+    }
+    case "savewk": {
+      const amt = pick([2, 3, 5]), wks = rand(4) + 2, tot = amt * wks;
+      return withEx(mcq(`You save $${amt} every week for ${wks} weeks.\nHow much have you saved?`, "$" + tot,
+        dollarOpts(tot).filter(o => o !== "$" + tot), "📆", `f3s${amt}x${wks}`),
+        `${wks} weeks of $${amt}: ${Array(wks).fill("$" + amt).join(" + ")} = $${tot}.`);
+    }
+    case "saveweeks": {
+      const step = pick([2, 5, 10]), weeks = rand(6) + 3, cost = step * weeks;
+      return withEx(numQ(`A skateboard costs $${cost}.\nYou save $${step} each week. How many WEEKS until you can buy it?`, weeks, "🛹", `f4w${step}x${weeks}`),
+        `$${cost} ÷ $${step} a week = ${weeks} weeks. Saving takes patience — but you get there!`);
+    }
+    case "bestvalue": {
+      const n = pick([2, 3, 4]), u1 = rand(3) + 1, u2 = u1 + rand(2) + 1;
+      const item = pick(["apples", "pencils", "stickers"]);
+      return withEx(mcq(`Which is better value:\n${n} ${item} for $${n * u1}, or 1 for $${u2}?`, `${n} for $${n * u1}`,
+        [`1 for $${u2}`, "both the same", "you can't tell"], "🛒", `f3b${n}x${u1}v${u2}`),
+        `The pack works out at $${u1} each, but buying one costs $${u2}. The pack wins!`);
+    }
+    case "discount": {
+      if (rand(2)) {
+        const price = (rand(6) + 2) * 5, off = pick([5, 10]);
+        return withEx(mcq(`A game costs $${price}. It's on sale for $${off} off.\nWhat's the new price?`, "$" + (price - off),
+          dollarOpts(price - off).filter(o => o !== "$" + (price - off)), "🏷️", `f4d${price}-${off}`),
+          `$${price} − $${off} = $${price - off}. Sales are great — if you needed it anyway!`);
+      }
+      const price = (rand(10) + 3) * 2;
+      return withEx(mcq(`A toy costs $${price}. It's HALF PRICE today.\nWhat do you pay?`, "$" + price / 2,
+        dollarOpts(price / 2).filter(o => o !== "$" + price / 2), "🏷️", `f4h${price}`),
+        `Half price means divide by 2: $${price} ÷ 2 = $${price / 2}.`);
+    }
+    case "unitprice": {
+      const uA = rand(3) + 2; let uB; do { uB = rand(3) + 2; } while (uB === uA);
+      const nA = pick([2, 3, 4]), nB = pick([2, 3, 4]);
+      const winner = uA < uB ? "Shop A" : "Shop B";
+      return withEx(mcq(`Shop A: ${nA} pens for $${nA * uA}.\nShop B: ${nB} pens for $${nB * uB}.\nWhich shop is cheaper for ONE pen?`, winner,
+        [uA < uB ? "Shop B" : "Shop A", "both the same"], "🖊️", `f4u${uA}v${uB}${nA}${nB}`),
+        `Shop A: $${nA * uA} ÷ ${nA} = $${uA} each. Shop B: $${nB * uB} ÷ ${nB} = $${uB} each. ${winner} wins!`);
+    }
+    case "budget": {
+      const income = pick([10, 15, 20]), spend = rand(income - 3) + 2;
+      return withEx(mcq(`You get $${income} pocket money. You spend $${spend} at the show.\nHow much is left to save?`, "$" + (income - spend),
+        dollarOpts(income - spend, income).filter(o => o !== "$" + (income - spend)), "📋", `f4b${income}-${spend}`),
+        `Income $${income} − expenses $${spend} = $${income - spend} for savings. That's budgeting!`);
+    }
+    case "coinid": {
+      const set = shuffle(COINS).slice(0, 4);
+      const most = rand(2) === 0;
+      const ans = set.reduce((a, b) => (most ? a[0] > b[0] : a[0] < b[0]) ? a : b);
+      return withEx({ text: `Which coin is worth the ${most ? "MOST" : "LEAST"}?`,
+        options: shuffle(set.map(c => c[1])), answer: ans[1], emoji: "🪙",
+        key: "fid" + most + set.map(c => c[1]).sort().join("") },
+        `${ans[1]} is worth the ${most ? "most" : "least"} of these. Fun fact: a coin's size doesn't tell you its value!`);
+    }
+    case "count2": case "count3": {
+      const n = t === "count2" ? 2 : 3;
+      const cs = Array.from({ length: n }, () => pick(COINS.slice(0, 5)));
+      const tot = cs.reduce((s, c) => s + c[0], 0);
+      const labels = cs.map(c => c[1]).join(" + ");
+      return withEx(mcq(`You have ${labels} in your money box.\nHow much is that?`, centsLabel(tot),
+        shuffle([tot + 5, tot + 10, tot - 5, tot + 20].filter(v => v > 0 && v !== tot)).map(centsLabel),
+        "🐷", "fct" + labels),
+        `Count on from the biggest coin: ${labels} = ${centsLabel(tot)}.`);
+    }
+    case "change1": {
+      const p = (rand(19) + 1) * 5, ch = 100 - p;
+      const item = pick(BUY_ITEMS);
+      return withEx(mcq(`A ${item} costs ${p}c.\nYou pay with $1. How much change?`, centsLabel(ch),
+        shuffle([ch + 5, ch - 5, ch + 10, ch + 20].filter(v => v > 0 && v !== ch)).map(centsLabel),
+        "🧾", "fch1" + p),
+        `$1 is 100 cents. 100c − ${p}c = ${centsLabel(ch)} change. Count up from ${p} to 100!`);
+    }
+    case "change5": {
+      const p = rand(4) + 1, ch = 5 - p;
+      const item = pick(["book", "puzzle", "ball", "kite"]);
+      return withEx(mcq(`A ${item} costs $${p}.\nYou pay with $5. How much change?`, "$" + ch,
+        dollarOpts(ch, 5).filter(o => o !== "$" + ch), "🧾", "fch5" + p),
+        `$5 − $${p} = $${ch}. Count up: from ${p} to 5 is ${ch} dollars.`);
+    }
+    case "savedays": {
+      const step = pick([5, 10, 20, 50]), days = rand(4) + 2, tot = step * days;
+      return withEx(mcq(`You save ${step}c every day for ${days} days.\nHow much have you saved?`, centsLabel(tot),
+        shuffle([tot + step, tot - step, tot + step * 2, tot + 5].filter(v => v > 0 && v !== tot)).map(centsLabel),
+        "📆", `fsd${step}x${days}`),
+        `Skip count by ${step}s, ${days} times: ${Array.from({ length: days }, (_, i) => step * (i + 1)).join(", ")} — that's ${centsLabel(tot)}!`);
+    }
+    case "goal": {
+      const cost = rand(15) + 5, have = rand(cost - 2) + 1, need = cost - have;
+      return withEx(mcq(`A toy costs $${cost}. You have saved $${have}.\nHow much MORE do you need?`, "$" + need,
+        dollarOpts(need).filter(o => o !== "$" + need), "🎯", `fg${cost}-${have}`),
+        `$${cost} − $${have} = $${need}. Keep saving — you're already $${have} of the way there!`);
+    }
+    case "earn": {
+      const pay = rand(4) + 2, n = rand(3) + 2, tot = pay * n;
+      const job = pick(["washing the car", "walking the dog", "watering the plants", "sweeping the deck"]);
+      return withEx(mcq(`You earn $${pay} each time for ${job}.\nYou do it ${n} times. How much do you earn?`, "$" + tot,
+        dollarOpts(tot).filter(o => o !== "$" + tot), "💪", `fe${pay}x${n}`),
+        `${n} jobs at $${pay} each: ${Array(n).fill("$" + pay).join(" + ")} = $${tot}. Working earns money!`);
+    }
+    case "howmany": {
+      const h = pick(HOWMANY);
+      return withEx(numQ(`How many ${h[0]} coins make ${h[1]}?`, h[2], "🪙", "fhm" + h[0] + h[1]),
+        `${h[2]} × ${h[0]} = ${h[1]}. Try counting up by ${h[0]}s to check!`);
+    }
+  }
+}
+
+/* ============================================================
+   WORLD — map game, flags, capitals & fun facts
+   [name, flag, mapX, mapY, continent, capital, clue, fact, level]
+   (mapX/mapY are positions on the 360×180 world map)
+   ============================================================ */
+const WORLD = [
+  ["Australia", "🇦🇺", 315, 115, "Oceania", "Canberra", "the Great Barrier Reef and Uluru", "Australia is the only country that is also a whole continent!", 1],
+  ["New Zealand", "🇳🇿", 352, 132, "Oceania", "Wellington", "kiwi birds and hobbit movie sets", "New Zealand has more sheep than people — about five sheep each!", 1],
+  ["United States", "🇺🇸", 82, 51, "North America", "Washington DC", "the Statue of Liberty", "The USA sent the first astronauts to walk on the Moon.", 1],
+  ["United Kingdom", "🇬🇧", 178, 36, "Europe", "London", "Big Ben and the King", "The UK is made of England, Scotland, Wales and Northern Ireland.", 1],
+  ["France", "🇫🇷", 182, 43, "Europe", "Paris", "the Eiffel Tower", "France invented the hot air balloon — and the croissant!", 1],
+  ["Italy", "🇮🇹", 193, 48, "Europe", "Rome", "pizza and the Leaning Tower of Pisa", "On a map, Italy is shaped like a boot kicking a ball!", 1],
+  ["Japan", "🇯🇵", 318, 54, "Asia", "Tokyo", "sushi, bullet trains and Mount Fuji", "Japan's bullet trains zoom along at over 300 km/h!", 1],
+  ["China", "🇨🇳", 285, 55, "Asia", "Beijing", "the Great Wall", "The Great Wall of China is over 20,000 km long!", 1],
+  ["India", "🇮🇳", 258, 69, "Asia", "New Delhi", "the Taj Mahal", "India makes more movies than any other country — even more than Hollywood!", 1],
+  ["Egypt", "🇪🇬", 210, 64, "Africa", "Cairo", "the pyramids and the Sphinx", "The Great Pyramid was built more than 4,500 years ago!", 1],
+  ["Brazil", "🇧🇷", 128, 100, "South America", "Brasília", "the Amazon rainforest", "Brazil has won football's World Cup more than any other country.", 1],
+  ["Canada", "🇨🇦", 74, 34, "North America", "Ottawa", "maple syrup and moose", "Canada has more lakes than all other countries combined!", 2],
+  ["Spain", "🇪🇸", 176, 50, "Europe", "Madrid", "flamenco dancing and paella", "In Spain, many people have an afternoon nap called a siesta.", 2],
+  ["Germany", "🇩🇪", 190, 39, "Europe", "Berlin", "fairytale castles and giant pretzels", "Germany has more than 20,000 castles!", 2],
+  ["Greece", "🇬🇷", 202, 51, "Europe", "Athens", "the first Olympic Games", "The first Olympic Games were held in Greece almost 3,000 years ago.", 2],
+  ["Indonesia", "🇮🇩", 298, 92, "Asia", "Jakarta", "Komodo dragons", "Indonesia is made of about 17,000 islands!", 2],
+  ["Papua New Guinea", "🇵🇬", 325, 96, "Oceania", "Port Moresby", "birds of paradise", "PNG has over 800 languages — more than anywhere else on Earth!", 2],
+  ["Fiji", "🇫🇯", 355, 108, "Oceania", "Suva", "tropical coral islands", "Fiji is made of more than 300 sunny islands.", 2],
+  ["Mexico", "🇲🇽", 78, 67, "North America", "Mexico City", "tacos and ancient pyramids", "Mexico gave the world chocolate — the Aztecs drank it spicy!", 2],
+  ["Argentina", "🇦🇷", 116, 125, "South America", "Buenos Aires", "tango dancing and football legends", "The biggest dinosaur fossils ever found were dug up in Argentina!", 2],
+  ["South Africa", "🇿🇦", 205, 120, "Africa", "Pretoria", "safari animals like lions and rhinos", "South Africa actually has THREE capital cities!", 2],
+  ["Kenya", "🇰🇪", 218, 90, "Africa", "Nairobi", "wildlife safaris on the savannah", "Kenya's runners win marathons all around the world.", 2],
+  ["Thailand", "🇹🇭", 281, 75, "Asia", "Bangkok", "golden temples and elephants", "Thailand means 'Land of the Free' — it's famous for friendly smiles.", 2],
+  ["South Korea", "🇰🇷", 308, 54, "Asia", "Seoul", "K-pop music", "South Korea has special singing rooms called noraebang!", 2],
+  ["Russia", "🇷🇺", 270, 30, "Europe and Asia", "Moscow", "the biggest country in the world", "Russia is so wide it has 11 different time zones!", 2],
+  ["Vietnam", "🇻🇳", 288, 76, "Asia", "Hanoi", "floating markets on rivers", "In Vietnam, whole families zip around together on motorbikes!", 3],
+  ["Turkey", "🇹🇷", 215, 51, "Europe and Asia", "Ankara", "hot air balloons over fairy chimneys", "The city of Istanbul sits on TWO continents at once!", 3],
+  ["Iceland", "🇮🇸", 162, 25, "Europe", "Reykjavik", "volcanoes and geysers", "Iceland has erupting volcanoes AND giant glaciers — fire and ice!", 3],
+  ["Peru", "🇵🇪", 104, 100, "South America", "Lima", "Machu Picchu", "Machu Picchu is an ancient city hidden high in the mountains.", 3],
+  ["Chile", "🇨🇱", 109, 123, "South America", "Santiago", "the driest desert on Earth", "Chile is long and skinny — over 4,000 km from top to bottom!", 3],
+  ["Nigeria", "🇳🇬", 188, 81, "Africa", "Abuja", "Nollywood movies", "More people live in Nigeria than in any other African country.", 3],
+  ["Morocco", "🇲🇦", 174, 58, "Africa", "Rabat", "colourful markets and mint tea", "Morocco has a famous town painted blue all over!", 3],
+  ["Saudi Arabia", "🇸🇦", 225, 66, "Asia", "Riyadh", "huge sandy deserts", "Saudi Arabia has no rivers at all — but plenty of oases!", 3],
+  ["Netherlands", "🇳🇱", 185, 38, "Europe", "Amsterdam", "windmills and tulips", "Much of the Netherlands is below sea level — windmills pumped the water out!", 3],
+  ["Ireland", "🇮🇪", 172, 37, "Europe", "Dublin", "shamrocks and leprechaun stories", "Ireland is called the Emerald Isle because it's so green.", 3],
+  ["Philippines", "🇵🇭", 302, 77, "Asia", "Manila", "thousands of tropical islands", "The Philippines has more than 7,000 islands!", 3],
+  ["Poland", "🇵🇱", 199, 38, "Europe", "Warsaw", "tasty pierogi dumplings", "Poland's name means 'land of fields'.", 3]
+];
+const CONTINENTS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania"];
+
+/* simplified cartoon world map (land shapes) */
+const MAP_LAND = `
+  <path class="land" d="M12,28 L30,18 L60,12 L95,20 L118,38 L112,50 L100,60 L88,62 L92,80 L84,84 L74,68 L55,58 L38,52 L20,40 Z"/>
+  <path class="land" d="M125,12 L145,10 L150,22 L135,30 L124,22 Z"/>
+  <path class="land" d="M96,86 L112,88 L128,96 L126,112 L116,128 L110,146 L104,144 L104,124 L96,104 Z"/>
+  <path class="land" d="M168,48 L172,40 L178,42 L182,34 L192,24 L200,14 L212,18 L206,30 L220,32 L218,46 L208,50 L200,54 L188,50 L178,52 Z"/>
+  <path class="land" d="M173,31 L180,29 L181,38 L174,40 Z"/>
+  <path class="land" d="M157,22 L166,20 L167,27 L158,28 Z"/>
+  <path class="land" d="M168,56 L196,56 L216,62 L222,70 L232,78 L226,90 L220,104 L212,124 L202,128 L196,116 L192,100 L184,88 L176,74 L166,64 Z"/>
+  <path class="land" d="M220,32 L240,22 L270,16 L300,14 L330,20 L342,30 L336,42 L322,44 L316,56 L302,62 L296,74 L286,80 L278,72 L266,78 L256,84 L250,70 L240,62 L228,64 L222,54 L218,46 Z"/>
+  <path class="land" d="M315,47 L322,44 L326,54 L319,60 Z"/>
+  <path class="land" d="M288,88 L300,86 L312,90 L306,96 L292,94 Z"/>
+  <path class="land" d="M299,72 L306,70 L308,80 L301,82 Z"/>
+  <path class="land" d="M318,92 L330,90 L332,98 L320,100 Z"/>
+  <path class="land" d="M296,112 L312,108 L326,110 L334,120 L330,136 L316,142 L302,138 L294,126 Z"/>
+  <path class="land" d="M348,128 L354,126 L356,138 L350,141 Z"/>
+  <circle class="land" cx="355" cy="108" r="2.5"/>`;
+
+const worldTypes = {
+  1: ["find", "flag", "continent"],
+  2: ["find", "flag", "capital", "fact"],
+  3: ["find", "flag", "capital", "fact", "continent"]
+};
+function genWorld(level) {
+  const pool = WORLD.filter(c => c[8] <= level);
+  const t = pick(worldTypes[level]);
+  const c = pick(pool);
+  switch (t) {
+    case "find":
+      return { wtype: "map", text: `Find ${c[1]} ${c[0]} on the map!`, country: c,
+        answer: c[0], emoji: "🗺️", key: "wf" + c[0],
+        explain: `${c[0]} is in ${c[4]}. ${c[7]}` };
+    case "flag": {
+      const wrongs = shuffle(pool.filter(x => x !== c)).slice(0, 3).map(x => x[1]);
+      const q = mcq(`Which flag belongs to ${c[0]}?`, c[1], wrongs, "🚩", "wg" + c[0]);
+      q.big = true;
+      return withEx(q, `${c[1]} is the flag of ${c[0]}. ${c[7]}`);
+    }
+    case "capital": {
+      const wrongs = shuffle(pool.filter(x => x !== c)).slice(0, 3).map(x => x[5]);
+      return withEx(mcq(`What is the capital city of ${c[1]} ${c[0]}?`, c[5], wrongs, "🏙️", "wc" + c[0]),
+        `${c[5]} is the capital of ${c[0]}. ${c[7]}`);
+    }
+    case "fact": {
+      const wrongs = shuffle(pool.filter(x => x !== c)).slice(0, 3).map(x => x[0]);
+      return withEx(mcq(`In which country would you find ${c[6]}?`, c[0], wrongs, c[1], "wq" + c[0]),
+        `${c[6]} — that's ${c[1]} ${c[0]}! ${c[7]}`);
+    }
+    case "continent": {
+      const wrongs = shuffle(CONTINENTS.filter(x => x !== c[4])).slice(0, 3);
+      return withEx(mcq(`Which continent is ${c[1]} ${c[0]} in?`, c[4], wrongs, "🌐", "wn" + c[0]),
+        `${c[0]} is in ${c[4]}. ${c[7]}`);
+    }
+  }
+}
+
+const GENERATORS = { maths: genMaths, english: genEnglish, science: genScience, hsie: genHSIE, writing: genWriting, finance: genFinance, world: genWorld };
+
+function nextQuestion(subject, level, usedKeys) {
+  for (let tries = 0; tries < 25; tries++) {
+    const q = GENERATORS[subject](level);
+    if (!usedKeys.has(q.key)) { usedKeys.add(q.key); return q; }
+  }
+  return GENERATORS[subject](level); // fallback: allow repeat
+}
+
+/* ============================================================
+   GAME LOGIC (inserted below)
+   ============================================================ */
+/* ---------- sounds (WebAudio, no files needed) ---------- */
+let audioCtx = null;
+function playNotes(freqs, dur) {
+  if (save.muted) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.18, audioCtx.currentTime + i * dur);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (i + 1) * dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + i * dur); o.stop(audioCtx.currentTime + (i + 1) * dur + 0.05);
+    });
+  } catch (e) {}
+}
+const sndCorrect = () => playNotes([523, 784], 0.13);
+const sndWrong = () => playNotes([196], 0.25);
+const sndBadge = () => playNotes([523, 659, 784, 1047], 0.12);
+const sndLevelUp = () => playNotes([392, 523, 659, 784], 0.11);
+
+/* ---------- badges ---------- */
+const BADGES = [
+  { id: "first",    name: "First Star",       emoji: "🌟", desc: "Get your first answer right" },
+  { id: "streak5",  name: "On Fire",          emoji: "🔥", desc: "5 correct in a row" },
+  { id: "streak10", name: "Comet Streak",     emoji: "☄️", desc: "10 correct in a row" },
+  { id: "perfect",  name: "Perfect Round",    emoji: "💯", desc: "Get every question right in a round" },
+  { id: "explorer", name: "Explorer",         emoji: "🧭", desc: "Play every subject" },
+  { id: "maths25",  name: "Maths Astronaut",  emoji: "👩‍🚀", desc: "25 correct maths answers" },
+  { id: "eng25",    name: "Word Wizard",      emoji: "🦉", desc: "25 correct English answers" },
+  { id: "sci25",    name: "Super Scientist",  emoji: "🔬", desc: "25 correct science answers" },
+  { id: "hsie25",   name: "Globe Trotter",    emoji: "🗺️", desc: "25 correct HSIE answers" },
+  { id: "write25",  name: "Story Star",       emoji: "✍️", desc: "25 finished writing tasks" },
+  { id: "fin25",    name: "Money Master",     emoji: "🏦", desc: "25 correct finance answers" },
+  { id: "world25",  name: "World Wanderer",   emoji: "🌍", desc: "25 correct world answers" },
+  { id: "stars100", name: "Star Collector",   emoji: "✨", desc: "Collect 100 stars" },
+  { id: "level3",   name: "Rocket Master",    emoji: "🛸", desc: "Reach Level 3 in any subject" }
+];
+function checkBadges() {
+  const earned = [];
+  const has = id => save.badges.includes(id);
+  const c = save.correct;
+  if (!has("first") && Object.values(c).reduce((x, y) => x + y, 0) >= 1) earned.push("first");
+  if (!has("streak5") && game && game.streak >= 5) earned.push("streak5");
+  if (!has("streak10") && game && game.streak >= 10) earned.push("streak10");
+  if (!has("explorer") && save.played.length >= SUBJECTS.length) earned.push("explorer");
+  if (!has("maths25") && c.maths >= 25) earned.push("maths25");
+  if (!has("eng25") && c.english >= 25) earned.push("eng25");
+  if (!has("sci25") && c.science >= 25) earned.push("sci25");
+  if (!has("hsie25") && c.hsie >= 25) earned.push("hsie25");
+  if (!has("write25") && c.writing >= 25) earned.push("write25");
+  if (!has("fin25") && c.finance >= 25) earned.push("fin25");
+  if (!has("world25") && c.world >= 25) earned.push("world25");
+  if (!has("stars100") && save.totalStars >= 100) earned.push("stars100");
+  if (!has("level3") && Object.values(save.levels).some(y => Object.values(y).some(l => l >= 3))) earned.push("level3");
+  earned.forEach(id => {
+    save.badges.push(id);
+    const b = BADGES.find(x => x.id === id);
+    setTimeout(() => { toast(`Badge unlocked: ${b.emoji} ${b.name}!`); sndBadge(); }, 900);
+  });
+  if (earned.length) persist();
+}
+function renderBadges() {
+  $("badge-grid").innerHTML = BADGES.map(b => `
+    <div class="badge ${save.badges.includes(b.id) ? "earned" : ""}">
+      <div class="be">${b.emoji}</div><div class="bn">${b.name}</div><div class="bd">${b.desc}</div>
+    </div>`).join("");
+}
+
+/* ---------- learning timer & certificates ---------- */
+const CERT_MINUTES = 30; // minutes per subject to earn a certificate
+const fmtTime = sec => { const m = Math.floor(sec / 60), h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; };
+const fmtClock = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+
+let tickInt = null, roundSeconds = 0;
+function startTimer() {
+  stopTimer(); roundSeconds = 0;
+  $("session-time").textContent = "0:00";
+  tickInt = setInterval(() => {
+    // only count when the quiz is actually on screen
+    if (document.hidden || !$("scr-quiz").classList.contains("active") || !game) return;
+    roundSeconds++;
+    save.time[game.subject]++;
+    $("session-time").textContent = fmtClock(roundSeconds);
+    if (save.time[game.subject] % 15 === 0) persist();
+    checkCerts();
+  }, 1000);
+}
+function stopTimer() { if (tickInt) { clearInterval(tickInt); tickInt = null; persist(); } }
+
+function checkCerts() {
+  const s = game && game.subject;
+  if (s && !save.certs.includes(s) && save.time[s] >= CERT_MINUTES * 60) {
+    save.certs.push(s);
+    save.certDates[s] = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
+    persist();
+    toast(`📜 Certificate earned: ${SUBJECT_LABEL[s]}! Tap 📜 on the home screen to see it!`);
+    sndBadge(); confetti();
+  }
+}
+function renderCerts() {
+  $("cert-list").innerHTML = SUBJECTS.map(s => {
+    const secs = save.time[s], earned = save.certs.includes(s);
+    const mins = Math.min(Math.floor(secs / 60), CERT_MINUTES);
+    const pct = Math.min(100, Math.round(secs / (CERT_MINUTES * 60) * 100));
+    return `<div class="certrow ${earned ? "earned" : ""}">
+      <span class="ce">${earned ? "🏆" : "📜"}</span>
+      <span class="cn">${SUBJECT_LABEL[s].split(" ")[1]}</span>
+      ${earned
+        ? `<span style="flex:1">Earned ${save.certDates[s] || ""}</span><button class="cview" data-s="${s}">View</button>`
+        : `<div class="cbar"><div style="width:${pct}%"></div></div><span class="cmins">${mins}/${CERT_MINUTES} min</span>`}
+    </div>`;
+  }).join("");
+}
+function showCert(s) {
+  $("cert-body").innerHTML = `
+    <div class="cert-title">🏆 Certificate of Achievement 🏆</div>
+    <div class="cert-line">This certifies that</div>
+    <div class="cert-name">Rayah</div>
+    <div class="cert-line">has completed <b>${CERT_MINUTES} minutes</b> of learning in</div>
+    <div class="cert-subject">${SUBJECT_LABEL[s]}</div>
+    <div class="cert-line">showing wonderful effort and persistence</div>
+    <div class="cert-date">Awarded on ${save.certDates[s] || new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}</div>
+    <div class="cert-sign">⭐ Mr Syed's Class ⭐</div>`;
+  $("modal-cert").classList.add("open");
+}
+
+/* ---------- UI helpers ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function confetti() {
+  const emojis = ["⭐", "🌟", "✨", "🎉", "💫"];
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement("div");
+    s.className = "confetti"; s.textContent = pick(emojis);
+    s.style.left = (5 + rand(90)) + "vw"; s.style.top = (5 + rand(20)) + "vh";
+    s.style.animationDelay = (rand(40) / 100) + "s";
+    document.body.appendChild(s); setTimeout(() => s.remove(), 2000);
+  }
+}
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+function refreshHome() {
+  $("total-stars").textContent = save.totalStars;
+  $("total-time").textContent = fmtTime(Object.values(save.time).reduce((a, b) => a + b, 0));
+  SUBJECTS.forEach(s => { $("lvl-" + s).textContent = "Level " + getLevel(s); });
+  document.querySelectorAll(".yearbtn").forEach(b => b.classList.toggle("sel", +b.dataset.year === save.year));
+  $("greeting").textContent = pick([
+    "Hi Rayah! Ready to blast off? 🚀", "Welcome back, Rayah! 🐨",
+    "G'day Rayah! Let's learn something new! 🦘", "Hello superstar Rayah! 🌟",
+    "Rayah! Your rocket is waiting! 🛸"
+  ]);
+}
+function updateMuteButtons() {
+  const icon = save.muted ? "🔇" : "🔊";
+  $("btn-mute").textContent = icon; $("btn-mute2").textContent = icon;
+}
+
+/* ---------- messages ---------- */
+const CORRECT_MSGS = [
+  "Stellar work, Rayah! 🚀", "Super job, Rayah! ⭐", "Pawsome! 🐾", "Out of this world! 🪐",
+  "You're a star, Rayah! 🌟", "Roar-some! 🦁", "Blast off! 🚀", "Beep boop — CORRECT! 🤖",
+  "Koala-ty answer! 🐨", "You're on fire! 🔥"
+];
+const WRONG_MSGS = [
+  "Nice try, Rayah! 💫", "Almost! You've got this! 🐾", "Good thinking — next one's yours! 🌈",
+  "Keep going, space explorer! 🚀", "Even robots make mistakes! 🤖"
+];
+const SUBJECT_LABEL = { maths: "🔢 Maths", english: "📚 English", science: "🔬 Science", hsie: "🗺️ HSIE", writing: "✍️ Writing", finance: "💰 Finance", world: "🌍 World" };
+
+/* ---------- round flow ---------- */
+function startRound(subject) {
+  game = {
+    subject, qIndex: 0, roundStars: 0, correctCount: 0,
+    streak: 0, bestStreak: 0, consecRight: 0, consecWrong: 0,
+    usedKeys: new Set(), current: null, answered: false,
+    len: subject === "writing" ? 6 : ROUND_LEN // writing tasks take longer
+  };
+  if (!save.played.includes(subject)) { save.played.push(subject); persist(); }
+  $("quiz-subject").textContent = SUBJECT_LABEL[subject];
+  showScreen("scr-quiz");
+  startTimer();
+  showQuestion();
+}
+function showQuestion() {
+  const level = getLevel(game.subject);
+  game.current = nextQuestion(game.subject, level, game.usedKeys);
+  game.answered = false;
+  $("qcount").textContent = `Question ${game.qIndex + 1} of ${game.len} • Year ${save.year} • Level ${level}`;
+  $("qemoji").textContent = game.current.emoji;
+  $("qtext").innerHTML = String(game.current.text).replace(/\n/g, "<br>");
+  $("feedback").textContent = "";
+  $("explainbox").style.display = "none";
+  $("btn-next").style.display = "none";
+  $("streak").textContent = game.streak;
+  $("round-stars").textContent = game.roundStars;
+  const pct = (game.qIndex / game.len) * 100;
+  $("progress-fill").style.width = pct + "%";
+  $("progress-rocket").style.left = pct + "%";
+  const wrap = $("answers");
+  wrap.innerHTML = "";
+  if (game.current.wtype === "map") {
+    wrap.className = "answers single";
+    renderMap(game.current, wrap);
+    return;
+  }
+  if (game.current.wtype) {
+    wrap.className = "answers single";
+    renderWriting(game.current, wrap);
+    return;
+  }
+  wrap.className = "answers" + (game.current.options.length <= 2 ? " single" : "");
+  game.current.options.forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "ans"; b.textContent = opt;
+    if (game.current.big) b.style.fontSize = "40px";
+    b.addEventListener("click", () => answer(b, opt));
+    wrap.appendChild(b);
+  });
+}
+
+/* ---------- world map renderer ---------- */
+function renderMap(task, wrap) {
+  const c = task.country;
+  const pool = WORLD.filter(x => x[8] <= getLevel("world") && x[0] !== c[0]);
+  // decoy dots kept a fair distance from the right answer
+  const far = pool.filter(x => Math.hypot(x[2] - c[2], x[3] - c[3]) > 16);
+  const dots = shuffle([c, ...shuffle(far).slice(0, 7)]);
+  let attempts = 0;
+  wrap.innerHTML = `<div class="mapwrap"><svg id="wmap" viewBox="0 8 360 148" xmlns="http://www.w3.org/2000/svg">
+    ${MAP_LAND}
+    ${dots.map(d => `<circle class="dot" data-n="${d[0]}" cx="${d[2]}" cy="${d[3]}" r="6"/>`).join("")}
+  </svg></div>`;
+  const svg = $("wmap");
+  const labelDot = (d, cls) => {
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("x", Math.min(310, Math.max(10, d[2] - 15)));
+    t.setAttribute("y", d[3] - 10);
+    t.setAttribute("class", "maplabel");
+    t.textContent = d[1] + " " + d[0];
+    svg.appendChild(t);
+    const dotEl = svg.querySelector(`.dot[data-n="${d[0]}"]`);
+    if (dotEl) dotEl.classList.add(cls);
+  };
+  svg.addEventListener("click", e => {
+    const dEl = e.target.closest(".dot");
+    if (!dEl || game.answered) return;
+    if (dEl.dataset.n === c[0]) {
+      labelDot(c, "dotok");
+      scoreAnswer(true);
+    } else {
+      dEl.classList.add("dotbad"); sndWrong(); attempts++;
+      if (attempts >= 2) { labelDot(c, "dotok"); scoreAnswer(false); }
+      else $("feedback").innerHTML = `Not that one! Hint: ${c[0]} is in ${c[4]} 🧭`;
+    }
+  });
+}
+
+/* ---------- writing activity renderers ---------- */
+function renderWriting(task, wrap) {
+  let attempts = 0;
+  if (task.wtype === "unscramble") {
+    let tiles = shuffle(task.target.split(" "));
+    if (tiles.join(" ") === task.target) tiles = tiles.reverse(); // make sure it's scrambled
+    const build = [];
+    wrap.innerHTML = `<div class="build" id="wbuild"></div><div class="tilebox" id="wtiles"></div>
+      <div class="wbtnrow"><button class="bigbtn b-home" id="wundo">↩ Undo</button>
+      <button class="bigbtn b-play" id="wcheck">Check ✔</button></div>`;
+    const tb = $("wtiles"), bd = $("wbuild");
+    tiles.forEach(w => {
+      const b = document.createElement("button");
+      b.className = "tile"; b.textContent = w;
+      b.addEventListener("click", () => {
+        if (game.answered || b.disabled) return;
+        b.disabled = true; b.style.opacity = .25;
+        const s = document.createElement("span");
+        s.className = "tile"; s.textContent = w;
+        bd.appendChild(s); build.push({ w, b });
+      });
+      tb.appendChild(b);
+    });
+    $("wundo").addEventListener("click", () => {
+      if (game.answered || !build.length) return;
+      const last = build.pop();
+      last.b.disabled = false; last.b.style.opacity = 1;
+      bd.removeChild(bd.lastChild);
+    });
+    $("wcheck").addEventListener("click", () => {
+      if (game.answered) return;
+      if (build.map(x => x.w).join(" ") === task.target) {
+        bd.style.borderColor = "#26de81"; scoreAnswer(true);
+      } else {
+        attempts++; sndWrong();
+        $("feedback").innerHTML = attempts >= 2 ? "Hint: which word starts with a CAPITAL letter? 🔠" : "Not quite — try a different order! 🧩";
+        if (attempts >= 3) scoreAnswer(false);
+      }
+    });
+  } else if (task.wtype === "fix") {
+    wrap.innerHTML = `<input class="winput" id="winput" autocomplete="off" spellcheck="false"
+        placeholder="Type the fixed sentence here...">
+      <div class="wbtnrow"><button class="bigbtn b-play" id="wcheck">Check ✔</button></div>`;
+    const inp = $("winput");
+    $("wcheck").addEventListener("click", () => {
+      if (game.answered) return;
+      const norm = inp.value.trim().replace(/\s+/g, " ");
+      if (norm === task.target) {
+        inp.style.borderColor = "#26de81"; scoreAnswer(true);
+      } else {
+        attempts++; sndWrong();
+        $("feedback").innerHTML = `Hint: ${task.hint} 💡`;
+        if (attempts >= 3) scoreAnswer(false);
+      }
+    });
+  } else { // challenge — free writing with a live checklist
+    wrap.innerHTML = `<textarea class="winput" id="winput" spellcheck="false"
+        placeholder="Write your sentence here..."></textarea>
+      <ul class="checklist" id="wchecks">
+        <li data-c="cap">🔠 Starts with a capital letter</li>
+        <li data-c="end">🛑 Ends with . ! or ?</li>
+        <li data-c="len">📏 Has ${task.minWords || 5} or more words</li>
+        <li data-c="word">⭐ Uses the word "${task.word}"</li>
+      </ul>
+      <div class="wbtnrow"><button class="bigbtn b-home" id="wskip">Skip ⏭</button>
+      <button class="bigbtn b-play" id="wcheck">Done! ✔</button></div>`;
+    const inp = $("winput");
+    const evalChecks = () => {
+      const v = inp.value.trim();
+      const res = {
+        cap: /^[A-Z]/.test(v),
+        end: /[.!?]$/.test(v),
+        len: v.split(/\s+/).filter(Boolean).length >= (task.minWords || 5),
+        word: v.toLowerCase().includes(task.word.toLowerCase())
+      };
+      document.querySelectorAll("#wchecks li").forEach(li => li.classList.toggle("ok", res[li.dataset.c]));
+      return Object.values(res).every(Boolean);
+    };
+    inp.addEventListener("input", evalChecks);
+    $("wcheck").addEventListener("click", () => {
+      if (game.answered) return;
+      if (evalChecks()) { inp.style.borderColor = "#26de81"; scoreAnswer(true); }
+      else { sndWrong(); $("feedback").innerHTML = "Check the list — make every line green! ✅"; }
+    });
+    $("wskip").addEventListener("click", () => { if (!game.answered) scoreAnswer(false); });
+  }
+}
+
+function answer(btn, opt) {
+  if (game.answered) return;
+  const correct = String(opt) === String(game.current.answer);
+  [...document.querySelectorAll(".ans")].forEach(b => {
+    b.disabled = true;
+    if (String(b.textContent) === String(game.current.answer)) b.classList.add("correct");
+    else if (b === btn) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  scoreAnswer(correct);
+}
+function scoreAnswer(correct) {
+  if (game.answered) return;
+  game.answered = true;
+  if (correct) {
+    game.correctCount++; game.streak++; game.consecRight++; game.consecWrong = 0;
+    game.bestStreak = Math.max(game.bestStreak, game.streak);
+    let gained = 1, msg = pick(CORRECT_MSGS);
+    if (game.streak > 0 && game.streak % 5 === 0) { gained += 2; msg = `${game.streak} in a row! +2 bonus stars! 🔥`; }
+    game.roundStars += gained; save.totalStars += gained;
+    save.correct[game.subject]++;
+    $("feedback").innerHTML = `${msg}<br><span class="streak-fire">+${gained} ⭐</span>`;
+    sndCorrect(); confetti();
+    // auto level-up
+    if (game.consecRight >= 4 && getLevel(game.subject) < 3) {
+      setLevel(game.subject, getLevel(game.subject) + 1); game.consecRight = 0;
+      setTimeout(() => { toast(`Level up! You're now Level ${getLevel(game.subject)}! 🚀`); sndLevelUp(); }, 700);
+    }
+  } else {
+    game.streak = 0; game.consecWrong++; game.consecRight = 0;
+    const showAns = game.current.answer && game.current.wtype !== "challenge"
+      ? `<br><span class="streak-fire">The answer was: <b>${game.current.answer}</b></span>` : "";
+    $("feedback").innerHTML = pick(WRONG_MSGS) + showAns;
+    sndWrong();
+    // gentle level-down
+    if (game.consecWrong >= 2 && getLevel(game.subject) > 1) {
+      setLevel(game.subject, getLevel(game.subject) - 1); game.consecWrong = 0;
+    }
+  }
+  persist();
+  checkBadges();
+  $("streak").textContent = game.streak;
+  $("round-stars").textContent = game.roundStars;
+  game.qIndex++;
+  // reveal the explanation + next button (no auto-advance, so Rayah can read it)
+  $("explainbox").innerHTML = "💡 " + (game.current.explain || `The answer is <b>${game.current.answer}</b>.`);
+  $("explainbox").style.display = "block";
+  $("btn-next").textContent = game.qIndex >= game.len ? "See my results! 🏁" : "Next question ▶";
+  $("btn-next").style.display = "block";
+}
+function endRound() {
+  stopTimer();
+  if (game.correctCount === game.len && !save.badges.includes("perfect")) {
+    save.badges.push("perfect"); persist();
+    setTimeout(() => { toast("Badge unlocked: 💯 Perfect Round!"); sndBadge(); }, 900);
+  }
+  const c = game.correctCount, frac = c / game.len;
+  const starRow = frac >= 0.9 ? "⭐⭐⭐" : frac >= 0.6 ? "⭐⭐" : "⭐";
+  $("sum-title").textContent = frac >= 0.9 ? "AMAZING, Rayah! 🎉" : frac >= 0.6 ? "Great job, Rayah! 🎉" : "Good practising, Rayah! 💪";
+  $("sum-stars").textContent = starRow;
+  $("sum-score").textContent = `You got ${c} out of ${game.len}!`;
+  $("sum-streak").textContent = `Best streak: ${game.bestStreak} 🔥 • Stars earned: ${game.roundStars} ⭐`;
+  $("sum-msg").textContent = frac >= 0.9 ? "You're ready for even harder questions! 🛸"
+    : frac >= 0.6 ? "Keep it up and you'll be a Rocket Master! 🚀"
+    : "Every astronaut practises. Try again! 🌟";
+  showScreen("scr-summary");
+  persist();
+}
+
+/* ---------- wire up ---------- */
+document.querySelectorAll(".subject-card").forEach(card =>
+  card.addEventListener("click", () => startRound(card.dataset.subject)));
+$("btn-back").addEventListener("click", () => { stopTimer(); refreshHome(); showScreen("scr-home"); });
+$("btn-next").addEventListener("click", () => { if (game.qIndex >= game.len) endRound(); else showQuestion(); });
+$("btn-again").addEventListener("click", () => startRound(game.subject));
+$("btn-home").addEventListener("click", () => { refreshHome(); showScreen("scr-home"); });
+$("btn-badges").addEventListener("click", () => { renderBadges(); $("modal-badges").classList.add("open"); });
+$("btn-close-badges").addEventListener("click", () => $("modal-badges").classList.remove("open"));
+$("modal-badges").addEventListener("click", e => { if (e.target === $("modal-badges")) $("modal-badges").classList.remove("open"); });
+$("btn-certs").addEventListener("click", () => { renderCerts(); $("modal-certs").classList.add("open"); });
+$("btn-close-certs").addEventListener("click", () => $("modal-certs").classList.remove("open"));
+$("modal-certs").addEventListener("click", e => { if (e.target === $("modal-certs")) $("modal-certs").classList.remove("open"); });
+$("cert-list").addEventListener("click", e => {
+  const b = e.target.closest(".cview");
+  if (b) { $("modal-certs").classList.remove("open"); showCert(b.dataset.s); }
+});
+$("btn-close-cert").addEventListener("click", () => $("modal-cert").classList.remove("open"));
+$("btn-print-cert").addEventListener("click", () => window.print());
+$("modal-cert").addEventListener("click", e => { if (e.target === $("modal-cert")) $("modal-cert").classList.remove("open"); });
+[$("btn-mute"), $("btn-mute2")].forEach(b =>
+  b.addEventListener("click", () => { save.muted = !save.muted; persist(); updateMuteButtons(); }));
+document.querySelectorAll(".yearbtn").forEach(b =>
+  b.addEventListener("click", () => { save.year = +b.dataset.year; persist(); refreshHome(); }));
+
+/* twinkling star background */
+(function stars() {
+  const glyphs = ["✦", "✧", "·", "✶"];
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement("div");
+    s.className = "bg-star"; s.textContent = pick(glyphs);
+    s.style.left = rand(100) + "vw"; s.style.top = rand(100) + "vh";
+    s.style.fontSize = (8 + rand(12)) + "px";
+    s.style.animationDelay = (rand(25) / 10) + "s";
+    document.body.appendChild(s);
+  }
+})();
+
+refreshHome();
+updateMuteButtons();
+</script>
+</body>
+</html>
